@@ -3,73 +3,37 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelUser;
+use App\Models\Masyarakat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
-class ControllerMasyarakat 
+class ControllerMasyarakat
 {
-    /**
-     * Menampilkan daftar masyarakat
-     */
     public function index(Request $request)
     {
-        // ==============================
-        // STATISTIK MASYARAKAT
-        // ==============================
+        $jumlahSemua = Masyarakat::count();
+        $jumlahPending = Masyarakat::where('status', 'pending')->count();
+        $jumlahDisetujui = Masyarakat::where('status', 'disetujui')->count();
+        $jumlahDitolak = Masyarakat::where('status', 'ditolak')->count();
 
-        $jumlahSemua = ModelUser::where('role', 'masyarakat')
-            ->count();
+        $query = Masyarakat::query();
 
-        $jumlahPending = ModelUser::where('role', 'masyarakat')
-            ->where('status', 'pending')
-            ->count();
-
-        $jumlahDisetujui = ModelUser::where('role', 'masyarakat')
-            ->where('status', 'disetujui')
-            ->count();
-
-        $jumlahDitolak = ModelUser::where('role', 'masyarakat')
-            ->where('status', 'ditolak')
-            ->count();
-
-
-        // ==============================
-        // DATA MASYARAKAT
-        // ==============================
-
-        $query = ModelUser::where('role', 'masyarakat');
-
-
-        // Pencarian
         if ($request->filled('search')) {
-
             $search = $request->search;
-
             $query->where(function ($q) use ($search) {
-
                 $q->where('nama', 'like', '%' . $search . '%')
                     ->orWhere('email', 'like', '%' . $search . '%')
                     ->orWhere('no_hp', 'like', '%' . $search . '%')
                     ->orWhere('alamat', 'like', '%' . $search . '%');
-
             });
         }
 
-
-        // Filter status
         if ($request->filled('status')) {
-
             $query->where('status', $request->status);
-
         }
 
-
-        $masyarakat = $query
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-
+        $masyarakat = $query->latest()->paginate(10)->withQueryString();
 
         return view('admin.masyarakat.index', compact(
             'masyarakat',
@@ -80,274 +44,103 @@ class ControllerMasyarakat
         ));
     }
 
-
-    /**
-     * Menampilkan form tambah masyarakat
-     */
     public function create()
     {
         return view('admin.masyarakat.create');
     }
 
-
-    /**
-     * Menyimpan masyarakat yang ditambahkan ADMIN
-     *
-     * Data dari admin otomatis DISETUJUI.
-     */
     public function store(Request $request)
     {
         $request->validate([
-            'nama' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                'unique:users,email',
-            ],
-
-            'no_hp' => [
-                'nullable',
-                'string',
-                'max:20',
-            ],
-
-            'alamat' => [
-                'nullable',
-                'string',
-            ],
-
-            'password' => [
-                'required',
-                'string',
-                'min:6',
-                'confirmed',
-            ],
+            'nama'     => 'required|string|max:255',
+            'email'    => 'required|email|max:255|unique:masyarakat,email',
+            'no_hp'    => 'nullable|string|max:20',
+            'alamat'   => 'nullable|string',
+            'password' => 'required|string|min:6|confirmed',
         ], [
-            'nama.required' => 'Nama lengkap wajib diisi.',
-
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email sudah digunakan.',
-
-            'no_hp.max' => 'Nomor HP maksimal 20 karakter.',
-
+            'nama.required'     => 'Nama lengkap wajib diisi.',
+            'email.required'    => 'Email wajib diisi.',
+            'email.email'       => 'Format email tidak valid.',
+            'email.unique'      => 'Email sudah terdaftar.',
             'password.required' => 'Password wajib diisi.',
-            'password.min' => 'Password minimal 6 karakter.',
+            'password.min'      => 'Password minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
-
-        // ==========================================
-        // ADMIN MENAMBAHKAN MASYARAKAT
-        // OTOMATIS DISETUJUI
-        // ==========================================
-
-        ModelUser::create([
-            'nama' => $request->nama,
-
-            'email' => $request->email,
-
-            'role' => 'masyarakat',
-
-            'no_hp' => $request->no_hp,
-
-            'alamat' => $request->alamat,
-
-            'password' => Hash::make(
-                $request->password
-            ),
-
-            'status' => 'disetujui',
+        Masyarakat::create([
+            'nama'     => $request->nama,
+            'email'    => $request->email,
+            'no_hp'    => $request->no_hp,
+            'alamat'   => $request->alamat,
+            'password' => Hash::make($request->password),
+            'status'   => 'disetujui', // Otomatis disetujui jika ditambahkan admin
         ]);
 
-
-        return redirect()
-            ->route('admin.masyarakat.index')
-            ->with(
-                'success',
-                'Data masyarakat berhasil ditambahkan dan otomatis disetujui.'
-            );
+        return redirect()->route('admin.masyarakat.index')
+            ->with('success', 'Data masyarakat berhasil ditambahkan dan otomatis disetujui.');
     }
 
-
-    /**
-     * Menampilkan form edit masyarakat
-     */
-    public function edit(ModelUser $masyarakat)
+    public function edit(Masyarakat $masyarakat)
     {
-        abort_if(
-            $masyarakat->role !== 'masyarakat',
-            404
-        );
-
-
-        return view(
-            'admin.masyarakat.edit',
-            compact('masyarakat')
-        );
+        return view('admin.masyarakat.edit', compact('masyarakat'));
     }
 
-
-    /**
-     * Mengubah data masyarakat
-     */
-    public function update(
-        Request $request,
-        ModelUser $masyarakat
-    ) {
-        abort_if(
-            $masyarakat->role !== 'masyarakat',
-            404
-        );
-
-
+    public function update(Request $request, Masyarakat $masyarakat)
+    {
         $request->validate([
-            'nama' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                'unique:users,email,' . $masyarakat->id,
-            ],
-
-            'no_hp' => [
-                'nullable',
-                'string',
-                'max:20',
-            ],
-
-            'alamat' => [
-                'nullable',
-                'string',
-            ],
-
-            'password' => [
-                'nullable',
-                'string',
-                'min:6',
-                'confirmed',
-            ],
+            'nama'     => 'required|string|max:255',
+            'email'    => 'required|email|max:255|unique:masyarakat,email,' . $masyarakat->id,
+            'no_hp'    => 'nullable|string|max:20',
+            'alamat'   => 'nullable|string',
+            'status'   => 'required|in:pending,disetujui,ditolak',
+            'password' => 'nullable|string|min:6|confirmed',
         ], [
-            'nama.required' => 'Nama lengkap wajib diisi.',
-
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email sudah digunakan.',
-
-            'password.min' => 'Password minimal 6 karakter.',
+            'nama.required'     => 'Nama lengkap wajib diisi.',
+            'email.required'    => 'Email wajib diisi.',
+            'email.unique'      => 'Email sudah digunakan.',
+            'password.min'      => 'Password minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
-
 
         $data = [
-            'nama' => $request->nama,
-            'email' => $request->email,
-            'no_hp' => $request->no_hp,
+            'nama'   => $request->nama,
+            'email'  => $request->email,
+            'no_hp'  => $request->no_hp,
             'alamat' => $request->alamat,
+            'status' => $request->status,
         ];
 
-
-        // Password hanya diubah jika diisi
         if ($request->filled('password')) {
-
-            $data['password'] = Hash::make(
-                $request->password
-            );
+            $data['password'] = Hash::make($request->password);
         }
-
 
         $masyarakat->update($data);
 
-
-        return redirect()
-            ->route('admin.masyarakat.index')
-            ->with(
-                'success',
-                'Data masyarakat berhasil diperbarui.'
-            );
+        return redirect()->route('admin.masyarakat.index')
+            ->with('success', 'Data masyarakat berhasil diperbarui.');
     }
 
-
-    /**
-     * Menghapus masyarakat
-     */
-    public function destroy(ModelUser $masyarakat)
+    public function destroy(Masyarakat $masyarakat)
     {
-        abort_if(
-            $masyarakat->role !== 'masyarakat',
-            404
-        );
-
-
         $masyarakat->delete();
 
-
-        return redirect()
-            ->route('admin.masyarakat.index')
-            ->with(
-                'success',
-                'Data masyarakat berhasil dihapus.'
-            );
+        return redirect()->route('admin.masyarakat.index')
+            ->with('success', 'Data masyarakat berhasil dihapus.');
     }
 
-
-    /**
-     * Menyetujui pendaftaran masyarakat
-     */
-    public function setujui(ModelUser $masyarakat)
+    public function setujui(Masyarakat $masyarakat)
     {
-        abort_if(
-            $masyarakat->role !== 'masyarakat',
-            404
-        );
+        $masyarakat->update(['status' => 'disetujui']);
 
-
-        $masyarakat->update([
-            'status' => 'disetujui',
-        ]);
-
-
-        return redirect()
-            ->route('admin.masyarakat.index')
-            ->with(
-                'success',
-                'Pendaftaran masyarakat berhasil disetujui.'
-            );
+        return redirect()->route('admin.masyarakat.index')
+            ->with('success', 'Pendaftaran masyarakat berhasil disetujui.');
     }
 
-
-    /**
-     * Menolak pendaftaran masyarakat
-     */
-    public function tolak(ModelUser $masyarakat)
+    public function tolak(Masyarakat $masyarakat)
     {
-        abort_if(
-            $masyarakat->role !== 'masyarakat',
-            404
-        );
+        $masyarakat->update(['status' => 'ditolak']);
 
-
-        $masyarakat->update([
-            'status' => 'ditolak',
-        ]);
-
-
-        return redirect()
-            ->route('admin.masyarakat.index')
-            ->with(
-                'success',
-                'Pendaftaran masyarakat berhasil ditolak.'
-            );
+        return redirect()->route('admin.masyarakat.index')
+            ->with('success', 'Pendaftaran masyarakat berhasil ditolak.');
     }
 }

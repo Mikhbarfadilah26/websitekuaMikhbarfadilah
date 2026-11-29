@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Models\ModelUser;
+use App\Models\Masyarakat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
-class ControllerRegisterUser
+class ControllerRegisterUser 
 {
     /**
-     * Halaman registrasi
+     * Halaman registrasi masyarakat
      */
     public function index()
     {
@@ -23,7 +23,7 @@ class ControllerRegisterUser
     {
         $request->validate([
             'nama' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
+            'email' => 'required|email|max:255|unique:masyarakat,email',
             'no_hp' => 'required|string|max:20',
             'alamat' => 'required|string',
             'password' => 'required|string|min:6|confirmed',
@@ -39,22 +39,19 @@ class ControllerRegisterUser
             'password.confirmed' => 'Konfirmasi password tidak sama.',
         ]);
 
-        /** @var ModelUser $user */
-        ModelUser::query()->create([
+        // Simpan akun masyarakat dengan status pending
+        Masyarakat::create([
             'nama' => $request->nama,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'masyarakat',
             'no_hp' => $request->no_hp,
             'alamat' => $request->alamat,
             'status' => 'pending',
         ]);
 
+        // Kembali ke halaman registrasi
         return redirect()
-            ->route('login')
-            ->with(
-                'success',
-                'Registrasi berhasil! Akun Anda masih menunggu persetujuan admin sebelum dapat digunakan untuk login.'
-            );
+            ->route('register')
+            ->with('success', 'Registrasi berhasil!');
     }
 }

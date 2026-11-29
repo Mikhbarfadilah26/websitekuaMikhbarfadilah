@@ -1,8 +1,10 @@
 <?php
 
 namespace App\Models;
-
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Berita;
+use App\Models\Masyarakat;
+use App\Models\ModelUser;
 
 class KomentarBerita extends Model
 {
@@ -10,22 +12,28 @@ class KomentarBerita extends Model
 
     protected $fillable = [
         'berita_id',
-        'user_id',
+        'masyarakat_id',
         'isi_komentar',
         'tanggapan',
+        'dibalas_oleh',
     ];
 
-    // Relasi komentar dengan berita
-    // Satu komentar hanya milik satu berita
+    // Relasi ke berita
     public function berita()
     {
-        return $this->belongsTo(Berita::class, 'berita_id', 'id');
+        return $this->belongsTo(Berita::class, 'berita_id');
     }
 
-    // Relasi komentar dengan pengguna
-    // Satu komentar dibuat oleh satu pengguna
+    // Relasi ke masyarakat yang berkomentar
+    public function masyarakat()
+    {
+        return $this->belongsTo(Masyarakat::class, 'masyarakat_id');
+    }
+
+    // Relasi ke admin/petugas yang login
+    // jika nantinya digunakan untuk menyimpan pemberi tanggapan
     public function user()
     {
-        return $this->belongsTo(ModelUser::class, 'user_id', 'id');
+        return $this->belongsTo(ModelUser::class, 'user_id');
     }
 }

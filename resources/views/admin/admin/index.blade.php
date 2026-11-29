@@ -1,26 +1,26 @@
-
 @extends('layouts.appadmin')
 
-@section('title', 'Kelola Admin')
+@section('title', 'Kelola Admin & Petugas')
 
 @section('content')
 <div class="container-fluid py-3 admin-crud">
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h3 class="page-title">Kelola Admin</h3>
-            <p class="text-muted mb-0">Pengelolaan akun administrator website KUA.</p>
+            <h3 class="page-title">Kelola Admin & Petugas</h3>
+            <p class="text-muted mb-0">Pengelolaan akun administrator dan petugas website KUA.</p>
         </div>
 
         <a href="{{ route('admin.admin.create') }}" class="btn btn-green">
-            <i class="bi bi-person-plus-fill me-1"></i> Tambah Admin
+            <i class="bi bi-person-plus-fill me-1"></i> Tambah Akun Baru
         </a>
     </div>
 
+    {{-- KOTAK STATISTIK --}}
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="stat-card">
-                <div class="stat-icon"><i class="bi bi-person-badge-fill"></i></div>
+                <div class="stat-icon"><i class="bi bi-shield-fill-check"></i></div>
                 <div>
                     <small>Total Admin</small>
                     <h3>{{ $totalAdmin }}</h3>
@@ -30,20 +30,20 @@
 
         <div class="col-md-4">
             <div class="stat-card">
-                <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+                <div class="stat-icon"><i class="bi bi-person-badge-fill"></i></div>
                 <div>
-                    <small>Status Akun</small>
-                    <h3>Aktif</h3>
+                    <small>Total Petugas</small>
+                    <h3>{{ $totalPetugas }}</h3>
                 </div>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="stat-card">
-                <div class="stat-icon"><i class="bi bi-lock-fill"></i></div>
+                <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
                 <div>
-                    <small>Hak Akses</small>
-                    <h3>Administrator</h3>
+                    <small>Total Keseluruhan</small>
+                    <h3>{{ $totalSemua }}</h3>
                 </div>
             </div>
         </div>
@@ -59,19 +59,27 @@
 
     <div class="table-card">
         <div class="mb-3">
-            <h5 class="fw-bold mb-1">Daftar Akun Admin</h5>
-            <small class="text-muted">Semua akun pada halaman ini memiliki status aktif.</small>
+            <h5 class="fw-bold mb-1">Daftar Akun Internal</h5>
+            <small class="text-muted">Kelola hak akses administrator dan petugas KUA.</small>
         </div>
 
+        {{-- FORM FILTER & PENCARIAN --}}
         <form method="GET" action="{{ route('admin.admin.index') }}" class="row g-2 mb-3">
-            <div class="col-md-8">
+            <div class="col-md-6">
                 <input type="text" name="search" class="form-control"
                        value="{{ request('search') }}"
-                       placeholder="Cari nama atau email admin...">
+                       placeholder="Cari nama atau email...">
             </div>
-            <div class="col-md-4 d-flex gap-2">
+            <div class="col-md-3">
+                <select name="role" class="form-select">
+                    <option value="">Semua Role</option>
+                    <option value="admin" {{ request('role') == 'admin' ? 'selected' : '' }}>Admin</option>
+                    <option value="petugas" {{ request('role') == 'petugas' ? 'selected' : '' }}>Petugas</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
                 <button class="btn btn-green flex-fill" type="submit">
-                    <i class="bi bi-search me-1"></i> Cari
+                    <i class="bi bi-search me-1"></i> Filter
                 </button>
                 <a href="{{ route('admin.admin.index') }}" class="btn btn-light border">
                     Reset
@@ -84,9 +92,9 @@
                 <thead>
                     <tr>
                         <th>No.</th>
-                        <th>Nama Admin</th>
-                        <th>Email</th>
+                        <th>Nama & Email</th>
                         <th>No. HP</th>
+                        <th>Role / Hak Akses</th>
                         <th>Status</th>
                         <th class="text-center">Aksi</th>
                     </tr>
@@ -100,14 +108,24 @@
                                     <div class="admin-avatar">
                                         {{ strtoupper(substr($item->nama, 0, 1)) }}
                                     </div>
-                                    <strong>{{ $item->nama }}</strong>
-                                    @if(auth()->id() == $item->id)
-                                        <span class="badge text-bg-secondary">Anda</span>
-                                    @endif
+                                    <div>
+                                        <strong>{{ $item->nama }}</strong>
+                                        @if(auth()->id() == $item->id)
+                                            <span class="badge text-bg-secondary ms-1">Anda</span>
+                                        @endif
+                                        <br>
+                                        <small class="text-muted">{{ $item->email }}</small>
+                                    </div>
                                 </div>
                             </td>
-                            <td>{{ $item->email }}</td>
                             <td>{{ $item->no_hp ?: '-' }}</td>
+                            <td>
+                                @if($item->role === 'admin')
+                                    <span class="badge bg-primary text-white">Admin</span>
+                                @else
+                                    <span class="badge bg-info text-dark">Petugas</span>
+                                @endif
+                            </td>
                             <td><span class="active-badge">Aktif</span></td>
                             <td>
                                 <div class="d-flex justify-content-center gap-2">
@@ -117,13 +135,13 @@
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
 
-                                    @if(auth()->id() != $item->id && $totalAdmin > 1)
+                                    @if(auth()->id() != $item->id)
                                         <form action="{{ route('admin.admin.destroy', $item->id) }}"
                                               method="POST"
-                                              onsubmit="return confirm('Yakin ingin menghapus akun admin ini?')">
+                                              onsubmit="return confirm('Yakin ingin menghapus akun ini?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button class="btn btn-sm btn-outline-danger" type="submit">
+                                            <button class="btn btn-sm btn-outline-danger" type="submit" title="Hapus">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -131,7 +149,7 @@
                                         <button class="btn btn-sm btn-outline-secondary"
                                                 type="button"
                                                 disabled
-                                                title="Akun ini tidak dapat dihapus">
+                                                title="Akun yang sedang digunakan tidak dapat dihapus">
                                             <i class="bi bi-lock"></i>
                                         </button>
                                     @endif
@@ -140,7 +158,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-4">Belum ada data admin.</td>
+                            <td colspan="6" class="text-center py-4 text-muted">Belum ada data admin atau petugas.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -219,8 +237,8 @@
     font-size: 13px;
 }
 .admin-avatar {
-    width: 35px;
-    height: 35px;
+    width: 38px;
+    height: 38px;
     display: grid;
     place-items: center;
     border-radius: 50%;

@@ -12,7 +12,6 @@ class ControllerKomentarBerita
 {
     public function store(Request $request, $slug)
     {
-        // Validasi input komentar
         $request->validate([
             'isi_komentar' => 'required|string|max:2000',
         ], [
@@ -20,21 +19,25 @@ class ControllerKomentarBerita
             'isi_komentar.max' => 'Komentar maksimal 2000 karakter.',
         ]);
 
-        // Pastikan hanya masyarakat dengan status disetujui yang bisa berkomentar
-        $user = Auth::user();
-        if (!$user || $user->role !== 'masyarakat' || $user->status !== 'disetujui') {
+        $masyarakat = Auth::guard('masyarakat')->user();
+
+        if (!$masyarakat || strtolower(trim($masyarakat->status)) !== 'disetujui') {
             return back()->with('error', 'Anda tidak memiliki akses untuk mengirim komentar.');
         }
 
-        // Cari berita berdasarkan slug
         $berita = Berita::where('slug', $slug)->firstOrFail();
 
-        // Simpan komentar ke tabel komentar_berita
         KomentarBerita::create([
-            'berita_id' => $berita->id,
-            'user_id' => $user->id,
-            'isi_komentar' => $request->isi_komentar,
+            'berita_id'     => $berita->id,
+            'masyarakat_id' => $masyarakat->id, // <--- Diubah dari user_id menjadi masyarakat_id
+            'isi_komentar'  => $request->isi_komentar,
         ]);
+
+        // Hapus izin komentar & logout sesi setelah selesai berkomentar agar berikutnya wajib login lagi
+        session()->forget('izin_komentar_berita');
+        Auth::guard('masyarakat')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect(route('berita.detail', $berita->slug) . '#komentar')
             ->with('success', 'Komentar Anda berhasil dikirim.');

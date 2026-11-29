@@ -1,11 +1,10 @@
-
 <div class="row g-3">
     <div class="col-md-6">
-        <label class="form-label">Nama Admin <span class="text-danger">*</span></label>
+        <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
         <input type="text" name="nama"
                class="form-control @error('nama') is-invalid @enderror"
                value="{{ old('nama', $admin->nama ?? '') }}"
-               placeholder="Masukkan nama admin" required>
+               placeholder="Masukkan nama lengkap" required>
         @error('nama') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
@@ -14,22 +13,40 @@
         <input type="email" name="email"
                class="form-control @error('email') is-invalid @enderror"
                value="{{ old('email', $admin->email ?? '') }}"
-               placeholder="Masukkan email admin" required>
+               placeholder="Masukkan alamat email" required>
         @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label">Hak Akses (Role) <span class="text-danger">*</span></label>
+        <select name="role" class="form-select @error('role') is-invalid @enderror" required>
+            <option value="">-- Pilih Role --</option>
+            <option value="admin" {{ old('role', $admin->role ?? '') === 'admin' ? 'selected' : '' }}>Admin (Full Akses)</option>
+            <option value="petugas" {{ old('role', $admin->role ?? '') === 'petugas' ? 'selected' : '' }}>Petugas (Akses Terbatas)</option>
+        </select>
+        @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label">Nomor HP</label>
+        <input type="text" name="no_hp"
+               class="form-control"
+               value="{{ old('no_hp', $admin->no_hp ?? '') }}"
+               placeholder="08xxxxxxxxxx">
     </div>
 
     <div class="col-md-6">
         <label class="form-label">
             Password
             @if(isset($admin))
-                <small class="text-muted">(Kosongkan jika tidak diganti)</small>
+                <small class="text-muted">(Kosongkan jika tidak ingin diganti)</small>
             @else
                 <span class="text-danger">*</span>
             @endif
         </label>
         <input type="password" name="password"
                class="form-control @error('password') is-invalid @enderror"
-               placeholder="Masukkan password"
+               placeholder="Minimal 6 karakter"
                {{ isset($admin) ? '' : 'required' }}>
         @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
@@ -47,14 +64,6 @@
                {{ isset($admin) ? '' : 'required' }}>
     </div>
 
-    <div class="col-md-6">
-        <label class="form-label">Nomor HP</label>
-        <input type="text" name="no_hp"
-               class="form-control"
-               value="{{ old('no_hp', $admin->no_hp ?? '') }}"
-               placeholder="Masukkan nomor HP">
-    </div>
-
     <div class="col-12">
         <label class="form-label">Alamat</label>
         <textarea name="alamat" rows="3" class="form-control"
@@ -64,7 +73,7 @@
     <div class="col-12">
         <div class="alert alert-success mb-0">
             <i class="bi bi-shield-check me-2"></i>
-            Akun admin akan langsung aktif setelah disimpan.
+            Akun akan langsung aktif setelah disimpan.
         </div>
     </div>
 </div>

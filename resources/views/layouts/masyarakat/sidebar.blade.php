@@ -41,14 +41,15 @@
 
         <ul class="nav flex-column sidebar-menu">
 
-            {{-- DASHBOARD --}}
+            {{-- BERANDA --}}
             <li class="nav-item">
                 <a href="{{ route('masyarakat.dashboard') }}"
                     class="nav-link {{ request()->routeIs('masyarakat.dashboard') ? 'active' : '' }}"
-                    title="Dashboard">
+                    title="Beranda">
 
-                    <i class="bi bi-grid-1x2-fill"></i>
-                    <span>Dashboard</span>
+                    <i class="bi bi-house-door-fill"></i>
+                    <span>Beranda</span>
+
                 </a>
             </li>
 
@@ -102,7 +103,7 @@
                     title="Tanya Admin">
 
                     <i class="bi bi-chat-dots"></i>
-                    <span>Tanya Admin</span>
+                    <span>Saran & Pengaduan</span>
 
                 </a>
             </li>

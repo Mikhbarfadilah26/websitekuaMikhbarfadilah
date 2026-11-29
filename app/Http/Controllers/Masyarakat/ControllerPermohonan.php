@@ -18,7 +18,7 @@ class ControllerPermohonan
     public function index()
     {
         $permohonan = Permohonan::with('layanan')
-            ->where('user_id', auth()->id())
+            ->where('masyarakat_id', auth()->id())
             ->whereIn('status', ['diajukan', 'diproses'])
             ->latest()
             ->paginate(10);
@@ -69,7 +69,7 @@ class ControllerPermohonan
         );
 
         Permohonan::create([
-            'user_id' => auth()->id(),
+            'masyarakat_id' => auth()->id(),
             'layanan_id' => $validated['layanan_id'],
             'nomor_permohonan' => $nomor,
             'tanggal_pengajuan' => now()->toDateString(),
@@ -89,7 +89,7 @@ class ControllerPermohonan
     */
     public function edit($id)
     {
-        $permohonan = Permohonan::where('user_id', auth()->id())
+        $permohonan = Permohonan::where('masyarakat_id', auth()->id())
             ->where('status', 'diajukan')
             ->findOrFail($id);
 
@@ -108,7 +108,7 @@ class ControllerPermohonan
     */
     public function update(Request $request, $id)
     {
-        $permohonan = Permohonan::where('user_id', auth()->id())
+        $permohonan = Permohonan::where('masyarakat_id', auth()->id())
             ->where('status', 'diajukan')
             ->findOrFail($id);
 
@@ -145,7 +145,7 @@ class ControllerPermohonan
     */
     public function destroy($id)
     {
-        $permohonan = Permohonan::where('user_id', auth()->id())
+        $permohonan = Permohonan::where('masyarakat_id', auth()->id())
             ->where('status', 'diajukan')
             ->findOrFail($id);
 
@@ -164,7 +164,7 @@ class ControllerPermohonan
     public function riwayat()
     {
         $permohonan = Permohonan::with('layanan')
-            ->where('user_id', auth()->id())
+            ->where('masyarakat_id', auth()->id())
             ->latest()
             ->paginate(10);
 

@@ -1,3 +1,4 @@
+
 @extends('layouts.applanding')
 
 @section('title', $berita->judul . ' | KUA Karang Baru')
@@ -8,175 +9,214 @@
     use App\Models\KomentarBerita;
     use App\Models\Berita;
     use Illuminate\Support\Facades\Auth;
+    use Illuminate\Support\Str;
 
-    // Mengambil komentar untuk berita ini dari tabel komentar_berita
-    $komentarBerita = KomentarBerita::with('user')
+    $guardMasyarakat = Auth::guard('masyarakat');
+
+    $komentarBerita = KomentarBerita::with('masyarakat')
         ->where('berita_id', $berita->id)
         ->latest()
         ->get();
 
-    // Mengambil berita terbaru untuk sidebar
     $beritaTerbaru = Berita::where('id', '!=', $berita->id)
         ->latest()
         ->take(5)
         ->get();
 
-    // Memeriksa hak akses komentar
-    $bolehKomentar = Auth::check()
-        && Auth::user()->role === 'masyarakat'
-        && Auth::user()->status === 'disetujui';
+    $isSiapKomentar = $guardMasyarakat->check()
+        && session('izin_komentar_berita') === true;
+
+    $masyarakatLogin = $isSiapKomentar
+        ? $guardMasyarakat->user()
+        : null;
+
+    $statusMasyarakat = strtolower(trim(
+        $masyarakatLogin->status ?? ''
+    ));
+
+    $bolehKomentar = $masyarakatLogin
+        && $statusMasyarakat === 'disetujui';
 @endphp
 
-
 {{-- =====================================================
-     HEADER DETAIL BERITA
+    HEADER BERITA
 ===================================================== --}}
 
-<section class="detail-berita-header">
+<section class="detail-hero">
     <div class="container">
 
         <div class="detail-breadcrumb">
-            <a href="{{ route('landing') }}">Beranda</a>
+            <a href="{{ route('landing') }}">
+                <i class="bi bi-house-door me-1"></i> Beranda
+            </a>
+
             <i class="bi bi-chevron-right"></i>
+
             <a href="{{ route('landing.berita') }}">Berita</a>
+
             <i class="bi bi-chevron-right"></i>
+
             <span>Detail Berita</span>
         </div>
 
-        <div class="detail-header-content">
-            <span class="detail-label">
+        <div class="hero-content">
+
+            <div class="hero-label">
                 <i class="bi bi-newspaper me-2"></i>
-                Informasi KUA Karang Baru
-            </span>
+                INFORMASI KUA KARANG BARU
+            </div>
 
             <h1>{{ $berita->judul }}</h1>
 
-            <div class="detail-meta">
+            <div class="hero-meta">
+
                 <span>
-                    <i class="bi bi-calendar3 me-1"></i>
+                    <i class="bi bi-calendar3"></i>
                     {{ $berita->created_at->translatedFormat('d F Y') }}
                 </span>
 
                 <span>
-                    <i class="bi bi-chat-dots me-1"></i>
+                    <i class="bi bi-building"></i>
+                    KUA Kecamatan Karang Baru
+                </span>
+
+                <span>
+                    <i class="bi bi-chat-dots"></i>
                     {{ $komentarBerita->count() }} Komentar
                 </span>
-            </div>
-        </div>
 
+            </div>
+
+        </div>
     </div>
 </section>
 
 
 {{-- =====================================================
-     KONTEN DETAIL BERITA
+    KONTEN UTAMA
 ===================================================== --}}
 
-<section class="detail-berita-section">
+<section class="detail-section">
     <div class="container">
 
         <div class="row g-4">
 
-            {{-- ARTIKEL UTAMA --}}
+            {{-- ARTIKEL --}}
             <div class="col-lg-8">
 
-                <article class="artikel-card">
+                <article class="article-card">
 
                     {{-- FOTO BERITA --}}
                     @if($berita->foto)
-                        <div class="artikel-image">
+                        <div class="article-cover">
+
                             <img
                                 src="{{ asset('foto/berita/' . basename($berita->foto)) }}"
                                 alt="{{ $berita->judul }}"
                                 onerror="this.style.display='none'">
+
+                            <div class="cover-overlay"></div>
+
                         </div>
                     @endif
 
+                    {{-- ISI ARTIKEL --}}
+                    <div class="article-body">
 
-                    {{-- ISI BERITA --}}
-                    <div class="artikel-content">
+                        <div class="article-meta">
 
-                        <div class="artikel-info">
                             <span>
-                                <i class="bi bi-calendar-event me-1"></i>
+                                <i class="bi bi-calendar-event"></i>
                                 {{ $berita->created_at->translatedFormat('d F Y') }}
                             </span>
 
                             <span>
-                                <i class="bi bi-building me-1"></i>
-                                KUA Kecamatan Karang Baru
+                                <i class="bi bi-geo-alt"></i>
+                                Karang Baru, Aceh Tamiang
                             </span>
+
                         </div>
 
                         <h2>{{ $berita->judul }}</h2>
 
-                        <div class="artikel-isi">
+                        <div class="article-divider"></div>
+
+                        <div class="article-content">
                             {!! $berita->isi !!}
                         </div>
 
-
                         {{-- BAGIKAN BERITA --}}
-                        <div class="artikel-share">
+                        <div class="share-section">
 
-                            <span class="fw-semibold">
-                                Bagikan Berita:
-                            </span>
+                            <div>
+                                <strong>Bagikan Informasi</strong>
+                                <small>Bantu sebarkan informasi KUA kepada masyarakat.</small>
+                            </div>
 
-                            <a
-                                href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->fullUrl()) }}"
-                                target="_blank"
-                                rel="noopener"
-                                aria-label="Bagikan ke Facebook">
-                                <i class="bi bi-facebook"></i>
-                            </a>
+                            <div class="share-buttons">
 
-                            <a
-                                href="https://api.whatsapp.com/send?text={{ urlencode($berita->judul . ' ' . request()->fullUrl()) }}"
-                                target="_blank"
-                                rel="noopener"
-                                aria-label="Bagikan ke WhatsApp">
-                                <i class="bi bi-whatsapp"></i>
-                            </a>
+                                <a
+                                    href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->fullUrl()) }}"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="share-btn facebook"
+                                    aria-label="Bagikan ke Facebook">
 
-                            <button
-                                type="button"
-                                onclick="salinLinkBerita()"
-                                aria-label="Salin tautan">
-                                <i class="bi bi-link-45deg"></i>
-                            </button>
+                                    <i class="bi bi-facebook"></i>
+                                </a>
+
+                                <a
+                                    href="https://api.whatsapp.com/send?text={{ urlencode($berita->judul . ' ' . request()->fullUrl()) }}"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="share-btn whatsapp"
+                                    aria-label="Bagikan ke WhatsApp">
+
+                                    <i class="bi bi-whatsapp"></i>
+                                </a>
+
+                                <button
+                                    type="button"
+                                    class="share-btn copy-link"
+                                    onclick="salinLinkBerita()"
+                                    aria-label="Salin tautan">
+
+                                    <i class="bi bi-link-45deg"></i>
+                                </button>
+
+                            </div>
 
                         </div>
 
                     </div>
-
                 </article>
 
 
                 {{-- =================================================
-                     KOMENTAR BERITA
+                    KOMENTAR
                 ================================================== --}}
 
-                <div class="komentar-card mt-4" id="komentar">
+                <section class="comment-card mt-4" id="komentar">
 
-                    <div class="komentar-heading">
+                    {{-- HEADER KOMENTAR --}}
+                    <div class="comment-heading">
 
                         <div>
-                            <span class="komentar-subtitle">
+                            <span class="section-eyebrow">
                                 RUANG DISKUSI
                             </span>
 
-                            <h3>
-                                Komentar Pembaca
-                            </h3>
+                            <h3>Komentar Pembaca</h3>
 
                             <p>
-                                Sampaikan pendapat dan tanggapan Anda mengenai berita ini.
+                                Sampaikan pendapat dan pertanyaan Anda
+                                mengenai informasi ini.
                             </p>
                         </div>
 
-                        <div class="jumlah-komentar">
+                        <div class="comment-count">
                             <i class="bi bi-chat-dots"></i>
-                            {{ $komentarBerita->count() }}
+                            <span>{{ $komentarBerita->count() }}</span>
                         </div>
 
                     </div>
@@ -184,21 +224,21 @@
 
                     {{-- NOTIFIKASI --}}
                     @if(session('success'))
-                        <div class="alert alert-success rounded-3 mt-3">
+                        <div class="alert alert-success rounded-3 mt-4">
                             <i class="bi bi-check-circle-fill me-2"></i>
                             {{ session('success') }}
                         </div>
                     @endif
 
                     @if(session('error'))
-                        <div class="alert alert-warning rounded-3 mt-3">
+                        <div class="alert alert-warning rounded-3 mt-4">
                             <i class="bi bi-exclamation-circle-fill me-2"></i>
                             {{ session('error') }}
                         </div>
                     @endif
 
                     @if($errors->any())
-                        <div class="alert alert-danger rounded-3 mt-3">
+                        <div class="alert alert-danger rounded-3 mt-4">
                             <ul class="mb-0">
                                 @foreach($errors->all() as $error)
                                     <li>{{ $error }}</li>
@@ -209,9 +249,62 @@
 
 
                     {{-- FORM KOMENTAR --}}
-                    <div class="form-komentar-area">
+                    <div class="comment-form-area">
 
-                        @if($bolehKomentar)
+                        {{-- BELUM LOGIN ATAU BELUM MELALUI PROSES IZIN --}}
+                        @if(!$isSiapKomentar)
+
+                            <div class="login-box">
+
+                                <div class="login-icon">
+                                    <i class="bi bi-person-lock"></i>
+                                </div>
+
+                                <div class="login-content">
+
+                                    <h5>Ingin ikut berkomentar?</h5>
+
+                                    <p>
+                                        Silakan login menggunakan akun masyarakat
+                                        yang telah disetujui oleh Admin KUA.
+                                    </p>
+
+                                    <a
+                                        href="{{ route('masyarakat.login', [
+                                            'redirect' => route('berita.detail', $berita->slug) . '#komentar'
+                                        ]) }}"
+                                        class="btn-comment">
+
+                                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                                        Login untuk Berkomentar
+                                    </a>
+
+                                </div>
+                            </div>
+
+                        {{-- AKUN BELUM DISETUJUI --}}
+                        @elseif(!$bolehKomentar)
+
+                            <div class="login-box">
+
+                                <div class="login-icon warning-icon">
+                                    <i class="bi bi-clock-history"></i>
+                                </div>
+
+                                <div class="login-content">
+
+                                    <h5>Akun Belum Disetujui</h5>
+
+                                    <p class="mb-0">
+                                        Anda dapat memberikan komentar setelah
+                                        akun masyarakat disetujui oleh Admin KUA.
+                                    </p>
+
+                                </div>
+                            </div>
+
+                        {{-- AKUN SUDAH DISETUJUI --}}
+                        @else
 
                             <form
                                 action="{{ route('berita.komentar.store', $berita->slug) }}"
@@ -219,30 +312,28 @@
 
                                 @csrf
 
-                                <div class="d-flex gap-3">
+                                <div class="comment-form-user">
 
-                                    <div class="avatar-komentar">
-                                        {{ strtoupper(substr(Auth::user()->nama ?? 'M', 0, 1)) }}
+                                    <div class="user-avatar">
+                                        {{ strtoupper(substr($masyarakatLogin->nama ?? 'M', 0, 1)) }}
                                     </div>
 
-                                    <div class="flex-grow-1">
+                                    <div class="comment-form-content">
 
-                                        <div class="mb-2">
-                                            <strong>
-                                                {{ Auth::user()->nama }}
-                                            </strong>
-
-                                            <small class="text-muted ms-1">
-                                                Menulis komentar
-                                            </small>
+                                        <div class="logged-user">
+                                            <strong>{{ $masyarakatLogin->nama }}</strong>
+                                            <span>
+                                                <i class="bi bi-patch-check-fill"></i>
+                                                Akun Terverifikasi
+                                            </span>
                                         </div>
 
                                         <textarea
                                             name="isi_komentar"
                                             rows="4"
                                             maxlength="2000"
-                                            class="form-control komentar-textarea @error('isi_komentar') is-invalid @enderror"
-                                            placeholder="Tuliskan komentar Anda di sini..."
+                                            class="form-control comment-textarea @error('isi_komentar') is-invalid @enderror"
+                                            placeholder="Tuliskan komentar atau pertanyaan Anda..."
                                             required>{{ old('isi_komentar') }}</textarea>
 
                                         @error('isi_komentar')
@@ -251,86 +342,23 @@
                                             </div>
                                         @enderror
 
-                                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+                                        <div class="comment-form-footer">
 
-                                            <small class="text-muted">
+                                            <small>
+                                                <i class="bi bi-info-circle me-1"></i>
                                                 Maksimal 2000 karakter.
                                             </small>
 
-                                            <button type="submit"
-                                                    class="btn btn-kirim-komentar">
-
+                                            <button type="submit" class="btn-comment">
                                                 <i class="bi bi-send-fill me-2"></i>
                                                 Kirim Komentar
-
                                             </button>
 
                                         </div>
 
                                     </div>
-
                                 </div>
-
                             </form>
-
-                        @elseif(!Auth::check())
-
-                            <div class="komentar-login-box">
-
-                                <div class="login-komentar-icon">
-                                    <i class="bi bi-person-lock"></i>
-                                </div>
-
-                                <div class="flex-grow-1">
-                                    <h5>Ingin ikut berkomentar?</h5>
-
-                                    <p>
-                                        Silakan login menggunakan akun masyarakat
-                                        yang telah disetujui oleh admin.
-                                    </p>
-
-                                    <a
-                                        href="{{ route('login', ['redirect' => route('berita.detail', $berita->slug) . '#komentar']) }}"
-                                        class="btn btn-kirim-komentar">
-
-                                        <i class="bi bi-box-arrow-in-right me-2"></i>
-                                        Login untuk Berkomentar
-
-                                    </a>
-                                </div>
-
-                            </div>
-
-                        @elseif(Auth::user()->role !== 'masyarakat')
-
-                            <div class="komentar-login-box">
-                                <div class="login-komentar-icon text-primary bg-primary-subtle">
-                                    <i class="bi bi-info-circle-fill"></i>
-                                </div>
-
-                                <div>
-                                    <h5>Akses Komentar</h5>
-                                    <p class="mb-0">
-                                        Fitur komentar hanya tersedia untuk akun masyarakat.
-                                    </p>
-                                </div>
-                            </div>
-
-                        @else
-
-                            <div class="komentar-login-box">
-                                <div class="login-komentar-icon text-warning bg-warning-subtle">
-                                    <i class="bi bi-clock-history"></i>
-                                </div>
-
-                                <div>
-                                    <h5>Akun Belum Disetujui</h5>
-                                    <p class="mb-0">
-                                        Anda dapat memberikan komentar setelah akun
-                                        masyarakat disetujui oleh admin.
-                                    </p>
-                                </div>
-                            </div>
 
                         @endif
 
@@ -338,50 +366,81 @@
 
 
                     {{-- DAFTAR KOMENTAR --}}
-                    <div class="daftar-komentar">
+                    <div class="comment-list">
 
-                        <div class="daftar-komentar-title">
-                            Komentar Pengunjung
+                        <div class="comment-list-heading">
+                            <h4>
+                                <i class="bi bi-chat-square-text me-2"></i>
+                                Komentar Pengunjung
+                            </h4>
+
+                            <span>
+                                {{ $komentarBerita->count() }} komentar
+                            </span>
                         </div>
 
                         @forelse($komentarBerita as $komentar)
 
-                            <div class="komentar-item">
+                            <div class="comment-item">
 
-                                <div class="avatar-komentar">
-                                    {{ strtoupper(substr($komentar->user->nama ?? 'M', 0, 1)) }}
+                                <div class="comment-avatar">
+                                    {{ strtoupper(substr($komentar->masyarakat->nama ?? 'M', 0, 1)) }}
                                 </div>
 
-                                <div class="komentar-body">
+                                <div class="comment-main">
 
-                                    <div class="komentar-user-info">
+                                    <div class="comment-user">
 
                                         <strong>
-                                            {{ $komentar->user->nama ?? 'Pengguna' }}
+                                            {{ $komentar->masyarakat->nama ?? 'Masyarakat' }}
                                         </strong>
 
                                         <small>
-                                            {{ $komentar->created_at->diffForHumans() }}
+                                            {{ $komentar->created_at?->diffForHumans() ?? '-' }}
                                         </small>
 
                                     </div>
 
-                                    <div class="komentar-text">
+                                    <div class="comment-message">
                                         {{ $komentar->isi_komentar }}
                                     </div>
 
-
-                                    {{-- BALASAN ADMIN --}}
+                                    {{-- TANGGAPAN ADMIN / PETUGAS --}}
                                     @if($komentar->tanggapan)
 
-                                        <div class="balasan-admin">
+                                        <div class="official-reply">
 
-                                            <div class="balasan-admin-header">
-                                                <i class="bi bi-patch-check-fill me-1"></i>
-                                                Tanggapan Admin KUA
+                                            <div class="reply-heading">
+
+                                                <div class="reply-icon">
+                                                    <i class="bi bi-patch-check-fill"></i>
+                                                </div>
+
+                                                <div>
+
+                                                    @if($komentar->dibalas_oleh === 'admin')
+
+                                                        <strong>Tanggapan Admin KUA</strong>
+
+                                                    @elseif($komentar->dibalas_oleh === 'petugas')
+
+                                                        <strong>Tanggapan Petugas KUA</strong>
+
+                                                    @else
+
+                                                        <strong>Tanggapan KUA</strong>
+
+                                                    @endif
+
+                                                    <small>
+                                                        KUA Kecamatan Karang Baru
+                                                    </small>
+
+                                                </div>
+
                                             </div>
 
-                                            <div class="balasan-admin-text">
+                                            <div class="reply-message">
                                                 {{ $komentar->tanggapan }}
                                             </div>
 
@@ -390,22 +449,21 @@
                                     @endif
 
                                 </div>
-
                             </div>
 
                         @empty
 
-                            <div class="komentar-kosong">
+                            <div class="empty-comments">
 
-                                <div class="komentar-kosong-icon">
-                                    <i class="bi bi-chat-square-text"></i>
+                                <div class="empty-icon">
+                                    <i class="bi bi-chat-square-dots"></i>
                                 </div>
 
                                 <h5>Belum Ada Komentar</h5>
 
                                 <p>
-                                    Jadilah orang pertama yang memberikan komentar
-                                    pada berita ini.
+                                    Belum ada komentar pada berita ini.
+                                    Jadilah yang pertama memberikan tanggapan.
                                 </p>
 
                             </div>
@@ -414,81 +472,99 @@
 
                     </div>
 
-                </div>
+                </section>
 
             </div>
 
 
             {{-- =================================================
-                 SIDEBAR BERITA TERBARU
+                SIDEBAR
             ================================================== --}}
 
             <div class="col-lg-4">
 
-                <aside class="sidebar-berita">
+                <aside class="news-sidebar">
 
-                    <div class="sidebar-title">
-                        <span></span>
-                        Berita Terbaru
+                    {{-- BERITA TERBARU --}}
+                    <div class="sidebar-card">
+
+                        <div class="sidebar-heading">
+                            <span class="sidebar-heading-line"></span>
+                            <h4>Berita Terbaru</h4>
+                        </div>
+
+                        <div class="latest-news-list">
+
+                            @forelse($beritaTerbaru as $item)
+
+                                <a
+                                    href="{{ route('berita.detail', $item->slug) }}"
+                                    class="latest-news-item">
+
+                                    @if($item->foto)
+
+                                        <img
+                                            src="{{ asset('foto/berita/' . basename($item->foto)) }}"
+                                            alt="{{ $item->judul }}"
+                                            onerror="this.style.display='none'">
+
+                                    @else
+
+                                        <div class="news-placeholder">
+                                            <i class="bi bi-newspaper"></i>
+                                        </div>
+
+                                    @endif
+
+                                    <div class="latest-news-info">
+
+                                        <small>
+                                            <i class="bi bi-calendar3 me-1"></i>
+                                            {{ $item->created_at->translatedFormat('d M Y') }}
+                                        </small>
+
+                                        <h6>
+                                            {{ Str::limit($item->judul, 65) }}
+                                        </h6>
+
+                                    </div>
+
+                                </a>
+
+                            @empty
+
+                                <p class="text-muted small">
+                                    Belum ada berita lainnya.
+                                </p>
+
+                            @endforelse
+
+                        </div>
+
                     </div>
 
-                    @forelse($beritaTerbaru as $item)
 
-                        <a
-                            href="{{ route('berita.detail', $item->slug) }}"
-                            class="sidebar-berita-item">
+                    {{-- INFORMASI KUA --}}
+                    <div class="contact-card">
 
-                            @if($item->foto)
-                                <img
-                                    src="{{ asset('foto/berita/' . basename($item->foto)) }}"
-                                    alt="{{ $item->judul }}"
-                                    onerror="this.style.display='none'">
-                            @else
-                                <div class="sidebar-image-placeholder">
-                                    <i class="bi bi-newspaper"></i>
-                                </div>
-                            @endif
-
-                            <div class="sidebar-berita-info">
-
-                                <small>
-                                    <i class="bi bi-calendar3 me-1"></i>
-                                    {{ $item->created_at->translatedFormat('d M Y') }}
-                                </small>
-
-                                <h6>
-                                    {{ \Illuminate\Support\Str::limit($item->judul, 65) }}
-                                </h6>
-
-                            </div>
-
-                        </a>
-
-                    @empty
-
-                        <p class="text-muted">
-                            Belum ada berita lainnya.
-                        </p>
-
-                    @endforelse
-
-
-                    <div class="sidebar-kontak">
-
-                        <div class="sidebar-kontak-icon">
+                        <div class="contact-icon">
                             <i class="bi bi-building"></i>
                         </div>
 
-                        <h5>KUA Kecamatan Karang Baru</h5>
+                        <span class="contact-eyebrow">
+                            PELAYANAN MASYARAKAT
+                        </span>
+
+                        <h4>KUA Kecamatan Karang Baru</h4>
 
                         <p>
-                            Melayani masyarakat dengan ikhlas,
-                            ramah, dan penuh tanggung jawab.
+                            Melayani masyarakat dengan ikhlas, ramah,
+                            profesional, dan penuh tanggung jawab.
                         </p>
 
                         <a href="{{ route('landing.kontak') }}">
                             Informasi Kontak
-                            <i class="bi bi-arrow-right ms-1"></i>
+                            <i class="bi bi-arrow-right ms-2"></i>
                         </a>
 
                     </div>
@@ -498,381 +574,595 @@
             </div>
 
         </div>
-
     </div>
 </section>
 
 
 {{-- =====================================================
-     JAVASCRIPT
+    JAVASCRIPT
 ===================================================== --}}
 
 <script>
     function salinLinkBerita() {
-        navigator.clipboard.writeText(window.location.href)
-            .then(function () {
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(window.location.href)
+                .then(function () {
+                    alert('Tautan berita berhasil disalin.');
+                })
+                .catch(function () {
+                    alert('Tidak dapat menyalin tautan berita.');
+                });
+        } else {
+            const input = document.createElement('textarea');
+            input.value = window.location.href;
+            document.body.appendChild(input);
+            input.select();
+
+            try {
+                document.execCommand('copy');
                 alert('Tautan berita berhasil disalin.');
-            })
-            .catch(function () {
+            } catch (error) {
                 alert('Tidak dapat menyalin tautan berita.');
-            });
+            }
+
+            document.body.removeChild(input);
+        }
     }
 </script>
 
 
 {{-- =====================================================
-     CSS STYLING (REDESIGNED & MODERN)
+    CSS DESAIN
 ===================================================== --}}
 
 <style>
     :root {
-        --kua-green: #28794b;
-        --kua-green-dark: #205f3b;
-        --kua-green-soft: #edf6ef;
-        --kua-text: #34483a;
-        --kua-muted: #7b8b80;
-        --kua-border: #e4ece6;
+        --green: #16834a;
+        --green-dark: #11643a;
+        --green-deep: #10472e;
+        --green-soft: #edf8f0;
+        --green-light: #f5faf6;
+        --text-dark: #1e3327;
+        --text-body: #526458;
+        --text-muted: #89998e;
+        --border: #e5eee7;
+        --white: #ffffff;
+        --shadow: 0 12px 35px rgba(22, 75, 43, .055);
     }
 
-    .detail-berita-header {
-        background: linear-gradient(135deg, #eaf5ec, #f4f9f4);
-        padding: 55px 0 65px;
-        border-bottom: 1px solid var(--kua-border);
+    /* HERO */
+
+    .detail-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 58px 0 65px;
+        background:
+            radial-gradient(circle at 90% 15%, rgba(87, 180, 112, .17), transparent 28%),
+            linear-gradient(135deg, #e9f6ec 0%, #f5faf6 55%, #eaf5ed 100%);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .detail-hero::after {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        border: 45px solid rgba(22, 131, 74, .045);
+        border-radius: 50%;
+        right: -90px;
+        bottom: -160px;
+        pointer-events: none;
     }
 
     .detail-breadcrumb {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 11px;
+        margin-bottom: 28px;
+        color: var(--text-muted);
         font-size: 13px;
-        color: var(--kua-muted);
-        margin-bottom: 25px;
     }
 
     .detail-breadcrumb a {
-        color: var(--kua-green);
+        color: var(--green);
         text-decoration: none;
-        font-weight: 500;
+        font-weight: 600;
     }
 
     .detail-breadcrumb a:hover {
-        text-decoration: underline;
+        color: var(--green-dark);
     }
 
-    .detail-header-content {
-        max-width: 900px;
+    .detail-breadcrumb i {
+        font-size: 10px;
     }
 
-    .detail-label {
-        display: inline-block;
-        color: var(--kua-green);
-        background: #dcefe1;
-        padding: 6px 14px;
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 950px;
+    }
+
+    .hero-label {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(22, 131, 74, .10);
+        color: var(--green-dark);
+        padding: 9px 16px;
         border-radius: 30px;
-        font-size: 12px;
-        font-weight: 700;
-        margin-bottom: 15px;
-    }
-
-    .detail-header-content h1 {
-        font-size: clamp(24px, 3.5vw, 38px);
-        line-height: 1.35;
+        font-size: 11px;
         font-weight: 800;
-        color: #20452f;
-        margin-bottom: 18px;
+        letter-spacing: 1px;
+        margin-bottom: 19px;
     }
 
-    .detail-meta {
+    .hero-content h1 {
+        color: var(--green-deep);
+        font-size: clamp(27px, 4vw, 43px);
+        line-height: 1.3;
+        font-weight: 800;
+        letter-spacing: -.7px;
+        margin-bottom: 23px;
+    }
+
+    .hero-meta {
         display: flex;
         flex-wrap: wrap;
-        gap: 20px;
-        color: #6c7d72;
+        gap: 12px 24px;
+        color: #6b8172;
         font-size: 13px;
     }
 
-    .detail-berita-section {
-        padding: 50px 0 80px;
-        background: #f8fbf8;
+    .hero-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
     }
 
-    .artikel-card,
-    .komentar-card {
-        background: white;
-        border: 1px solid var(--kua-border);
-        border-radius: 20px;
+    .hero-meta i {
+        color: var(--green);
+    }
+
+    /* MAIN SECTION */
+
+    .detail-section {
+        padding: 48px 0 75px;
+        background: #f7faf7;
+    }
+
+    .article-card,
+    .comment-card,
+    .sidebar-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 19px;
         overflow: hidden;
-        box-shadow: 0 10px 30px rgba(35, 75, 48, 0.04);
+        box-shadow: var(--shadow);
     }
 
-    .artikel-image {
+    /* ARTICLE COVER */
+
+    .article-cover {
+        position: relative;
         width: 100%;
         height: 420px;
-        background: #eaf2eb;
         overflow: hidden;
+        background: #eaf3eb;
     }
 
-    .artikel-image img {
+    .article-cover img {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.4s ease;
+        transition: transform .5s ease;
     }
 
-    .artikel-image img:hover {
-        transform: scale(1.02);
+    .article-card:hover .article-cover img {
+        transform: scale(1.025);
     }
 
-    .artikel-content {
-        padding: 40px;
+    .cover-overlay {
+        position: absolute;
+        inset: 55% 0 0;
+        background: linear-gradient(transparent, rgba(12, 42, 25, .13));
+        pointer-events: none;
     }
 
-    .artikel-info {
+    /* ARTICLE BODY */
+
+    .article-body {
+        padding: 36px 39px;
+    }
+
+    .article-meta {
         display: flex;
+        align-items: center;
         flex-wrap: wrap;
-        gap: 20px;
-        color: var(--kua-muted);
-        font-size: 13px;
-        margin-bottom: 20px;
+        gap: 12px 22px;
+        color: var(--text-muted);
+        font-size: 12px;
+        margin-bottom: 19px;
     }
 
-    .artikel-content h2 {
-        color: #244b32;
+    .article-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .article-meta i {
+        color: var(--green);
+    }
+
+    .article-body h2 {
+        color: var(--text-dark);
         font-size: 26px;
         line-height: 1.4;
         font-weight: 800;
+        margin-bottom: 19px;
+    }
+
+    .article-divider {
+        width: 55px;
+        height: 4px;
+        background: var(--green);
+        border-radius: 5px;
         margin-bottom: 25px;
     }
 
-    .artikel-isi {
-        color: #425447;
-        font-size: 16px;
-        line-height: 1.9;
+    .article-content {
+        color: #46594c;
+        font-size: 15px;
+        line-height: 1.95;
         overflow-wrap: anywhere;
     }
 
-    .artikel-isi p {
-        margin-bottom: 1.5rem;
+    .article-content p {
+        margin-bottom: 19px;
     }
 
-    .artikel-isi img {
+    .article-content h1,
+    .article-content h2,
+    .article-content h3,
+    .article-content h4 {
+        color: var(--green-deep);
+        font-weight: 750;
+        line-height: 1.5;
+        margin-top: 25px;
+        margin-bottom: 13px;
+    }
+
+    .article-content img {
         max-width: 100%;
         height: auto;
         border-radius: 12px;
         margin: 15px 0;
     }
 
-    .artikel-isi iframe {
+    .article-content iframe {
         max-width: 100%;
         border-radius: 12px;
     }
 
-    .artikel-share {
+    .article-content a {
+        color: var(--green);
+        font-weight: 600;
+    }
+
+    /* SHARE */
+
+    .share-section {
         display: flex;
+        justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 12px;
-        border-top: 1px solid var(--kua-border);
-        padding-top: 25px;
-        margin-top: 40px;
-        color: #53675a;
-        font-size: 14px;
+        gap: 18px;
+        border-top: 1px solid var(--border);
+        margin-top: 35px;
+        padding-top: 24px;
     }
 
-    .artikel-share a,
-    .artikel-share button {
-        width: 38px;
-        height: 38px;
-        display: inline-flex;
+    .share-section strong {
+        display: block;
+        color: var(--text-dark);
+        font-size: 14px;
+        margin-bottom: 3px;
+    }
+
+    .share-section small {
+        color: var(--text-muted);
+        font-size: 11px;
+    }
+
+    .share-buttons {
+        display: flex;
+        gap: 9px;
+    }
+
+    .share-btn {
+        width: 39px;
+        height: 39px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: 0;
+        border-radius: 11px;
+        font-size: 17px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .share-btn:hover {
+        transform: translateY(-3px);
+    }
+
+    .facebook {
+        background: #edf3ff;
+        color: #2361bd;
+    }
+
+    .whatsapp {
+        background: #e9f8ee;
+        color: #1a9c50;
+    }
+
+    .copy-link {
+        background: #f0f3f1;
+        color: #526458;
+    }
+
+    /* COMMENT CARD */
+
+    .comment-card {
+        padding: 32px;
+    }
+
+    .comment-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding-bottom: 23px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .section-eyebrow {
+        color: var(--green);
+        font-size: 10px;
+        letter-spacing: 1.8px;
+        font-weight: 800;
+    }
+
+    .comment-heading h3 {
+        color: var(--text-dark);
+        font-size: 23px;
+        font-weight: 800;
+        margin: 7px 0 5px;
+    }
+
+    .comment-heading p {
+        color: var(--text-muted);
+        font-size: 12px;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    .comment-count {
+        width: 52px;
+        height: 52px;
+        display: flex;
         align-items: center;
         justify-content: center;
-        border: 0;
-        border-radius: 50%;
-        background: var(--kua-green-soft);
-        color: var(--kua-green);
-        text-decoration: none;
-        font-size: 16px;
-        cursor: pointer;
-        transition: all 0.25s ease;
+        gap: 6px;
+        flex-shrink: 0;
+        background: var(--green-soft);
+        color: var(--green-dark);
+        border-radius: 15px;
+        font-size: 17px;
+        font-weight: 800;
     }
 
-    .artikel-share a:hover,
-    .artikel-share button:hover {
-        background: var(--kua-green);
+    /* COMMENT FORM */
+
+    .comment-form-area {
+        padding: 25px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .login-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 17px;
+        padding: 22px;
+        border-radius: 15px;
+        background: var(--green-light);
+        border: 1px solid #dcece0;
+    }
+
+    .login-icon {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #dcefe1;
+        color: var(--green);
+        font-size: 21px;
+    }
+
+    .warning-icon {
+        background: #fff4d9;
+        color: #b17a0b;
+    }
+
+    .login-content {
+        flex: 1;
+    }
+
+    .login-content h5 {
+        color: var(--text-dark);
+        font-size: 15px;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .login-content p {
+        color: var(--text-body);
+        font-size: 12px;
+        line-height: 1.7;
+        margin-bottom: 13px;
+    }
+
+    .btn-comment {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        border: none;
+        border-radius: 10px;
+        padding: 11px 17px;
+        background: var(--green);
+        color: white;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        transition: .2s ease;
+    }
+
+    .btn-comment:hover {
+        background: var(--green-dark);
         color: white;
         transform: translateY(-2px);
     }
 
-    /* KOMENTAR */
-
-    .komentar-card {
-        padding: 35px;
-    }
-
-    .komentar-heading {
+    .comment-form-user {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        border-bottom: 1px solid var(--kua-border);
-        padding-bottom: 24px;
+        align-items: flex-start;
+        gap: 14px;
     }
 
-    .komentar-subtitle {
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 1.5px;
-        color: var(--kua-green);
-    }
-
-    .komentar-heading h3 {
-        font-size: 22px;
-        font-weight: 800;
-        color: #244b32;
-        margin: 6px 0;
-    }
-
-    .komentar-heading p {
-        color: var(--kua-muted);
-        font-size: 13px;
-        margin: 0;
-    }
-
-    .jumlah-komentar {
-        width: 50px;
-        height: 50px;
-        flex-shrink: 0;
-        border-radius: 14px;
-        background: var(--kua-green-soft);
-        color: var(--kua-green);
+    .user-avatar,
+    .comment-avatar {
+        width: 43px;
+        height: 43px;
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 5px;
-        font-weight: 700;
-        font-size: 16px;
-    }
-
-    .form-komentar-area {
-        padding: 25px 0;
-        border-bottom: 1px solid var(--kua-border);
-    }
-
-    .avatar-komentar {
-        width: 45px;
-        height: 45px;
         flex-shrink: 0;
         border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #dcefe1;
-        color: var(--kua-green-dark);
+        background: #e2f2e6;
+        color: var(--green-dark);
         font-size: 16px;
         font-weight: 800;
-        box-shadow: inset 0 0 0 1px rgba(40, 121, 75, 0.15);
     }
 
-    .komentar-textarea {
-        border: 1px solid #d2e3d5;
-        background: #fcfdfc;
-        border-radius: 14px;
-        padding: 15px;
-        font-size: 14px;
-        resize: vertical;
-        transition: all 0.2s;
-    }
-
-    .komentar-textarea:focus {
-        border-color: var(--kua-green);
-        box-shadow: 0 0 0 4px rgba(40, 121, 75, 0.1);
-        background: #fff;
-    }
-
-    .btn-kirim-komentar {
-        background: var(--kua-green);
-        color: white;
-        border: 0;
-        border-radius: 10px;
-        padding: 10px 20px;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none;
-        transition: all 0.2s;
-    }
-
-    .btn-kirim-komentar:hover {
-        background: var(--kua-green-dark);
-        color: white;
-        transform: translateY(-1px);
-    }
-
-    .komentar-login-box {
-        display: flex;
-        align-items: flex-start;
-        gap: 18px;
-        background: #f1f7f2;
-        border: 1px solid #d9e8dc;
-        border-radius: 16px;
-        padding: 22px;
-    }
-
-    .login-komentar-icon {
-        width: 48px;
-        height: 48px;
-        flex-shrink: 0;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #dcefe1;
-        color: var(--kua-green);
-        font-size: 22px;
-    }
-
-    .komentar-login-box h5 {
-        font-size: 15px;
-        font-weight: 800;
-        color: #244b32;
-        margin-bottom: 6px;
-    }
-
-    .komentar-login-box p {
-        color: var(--kua-muted);
-        font-size: 13px;
-        line-height: 1.6;
-        margin-bottom: 14px;
-    }
-
-    .daftar-komentar {
-        padding-top: 25px;
-    }
-
-    .daftar-komentar-title {
-        color: #244b32;
-        font-weight: 800;
-        font-size: 15px;
-        margin-bottom: 20px;
-    }
-
-    .komentar-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 15px;
-        padding: 20px 0;
-        border-bottom: 1px solid #edf2ee;
-    }
-
-    .komentar-item:last-child {
-        border-bottom: none;
-    }
-
-    .komentar-body {
+    .comment-form-content {
         flex: 1;
         min-width: 0;
     }
 
-    .komentar-user-info {
+    .logged-user {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 11px;
+    }
+
+    .logged-user strong {
+        color: var(--text-dark);
+        font-size: 14px;
+    }
+
+    .logged-user span {
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .comment-textarea {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid #dce8de;
+        border-radius: 12px;
+        background: #fcfdfc;
+        font-size: 13px;
+        resize: vertical;
+        transition: .2s ease;
+    }
+
+    .comment-textarea:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(22, 131, 74, .09);
+        outline: none;
+    }
+
+    .comment-form-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 13px;
+    }
+
+    .comment-form-footer small {
+        color: var(--text-muted);
+        font-size: 11px;
+    }
+
+    /* COMMENT LIST */
+
+    .comment-list {
+        padding-top: 25px;
+    }
+
+    .comment-list-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .comment-list-heading h4 {
+        color: var(--text-dark);
+        font-size: 15px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .comment-list-heading h4 i {
+        color: var(--green);
+    }
+
+    .comment-list-heading span {
+        color: var(--text-muted);
+        font-size: 11px;
+    }
+
+    .comment-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 20px 0;
+        border-bottom: 1px solid #edf2ee;
+    }
+
+    .comment-item:last-child {
+        border-bottom: none;
+        padding-bottom: 5px;
+    }
+
+    .comment-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .comment-user {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
@@ -880,227 +1170,374 @@
         margin-bottom: 8px;
     }
 
-    .komentar-user-info strong {
-        color: #244b32;
-        font-size: 14px;
+    .comment-user strong {
+        color: var(--text-dark);
+        font-size: 13px;
     }
 
-    .komentar-user-info small {
-        color: #8da194;
-        font-size: 12px;
+    .comment-user small {
+        color: var(--text-muted);
+        font-size: 10px;
     }
 
-    .komentar-text {
-        color: #485c4f;
-        font-size: 14px;
+    .comment-message {
+        color: #46594c;
+        font-size: 13px;
         line-height: 1.8;
         white-space: pre-line;
         overflow-wrap: anywhere;
     }
 
-    .balasan-admin {
+    /* BALASAN RESMI KUA */
+
+    .official-reply {
         margin-top: 15px;
-        padding: 16px;
-        background: #edf7ef;
-        border-left: 3.5px solid var(--kua-green);
-        border-radius: 10px;
+        padding: 15px 16px;
+        background: #f0f8f2;
+        border: 1px solid #dceee0;
+        border-left: 4px solid var(--green);
+        border-radius: 11px;
     }
 
-    .balasan-admin-header {
-        color: var(--kua-green);
+    .reply-heading {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 9px;
+    }
+
+    .reply-icon {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: #dcefe1;
+        color: var(--green);
+        border-radius: 9px;
+        font-size: 15px;
+    }
+
+    .reply-heading strong {
+        display: block;
+        color: var(--green-dark);
         font-size: 12px;
         font-weight: 800;
-        margin-bottom: 6px;
     }
 
-    .balasan-admin-text {
-        color: #3b5441;
-        font-size: 13px;
-        line-height: 1.75;
+    .reply-heading small {
+        display: block;
+        color: var(--text-muted);
+        font-size: 10px;
+        margin-top: 2px;
+    }
+
+    .reply-message {
+        color: #435c49;
+        font-size: 12px;
+        line-height: 1.8;
         white-space: pre-line;
+        overflow-wrap: anywhere;
     }
 
-    .komentar-kosong {
+    /* EMPTY COMMENTS */
+
+    .empty-comments {
         text-align: center;
-        padding: 40px 15px;
+        padding: 40px 15px 25px;
     }
 
-    .komentar-kosong-icon {
-        font-size: 42px;
-        color: #b0c2b4;
-        margin-bottom: 12px;
+    .empty-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 14px;
+        background: var(--green-soft);
+        color: #75a886;
+        border-radius: 19px;
+        font-size: 28px;
     }
 
-    .komentar-kosong h5 {
-        color: #2c4d37;
-        font-size: 16px;
+    .empty-comments h5 {
+        color: var(--text-dark);
+        font-size: 15px;
         font-weight: 800;
+        margin-bottom: 7px;
     }
 
-    .komentar-kosong p {
-        color: var(--kua-muted);
-        font-size: 13px;
+    .empty-comments p {
+        color: var(--text-muted);
+        font-size: 12px;
+        line-height: 1.7;
+        max-width: 320px;
+        margin: auto;
     }
 
     /* SIDEBAR */
 
-    .sidebar-berita {
-        background: white;
-        padding: 28px;
-        border: 1px solid var(--kua-border);
-        border-radius: 20px;
-        box-shadow: 0 10px 30px rgba(35, 75, 48, 0.04);
+    .news-sidebar {
+        position: sticky;
+        top: 25px;
     }
 
-    .sidebar-title {
+    .sidebar-card {
+        padding: 25px;
+    }
+
+    .sidebar-heading {
         display: flex;
         align-items: center;
-        gap: 10px;
-        font-size: 17px;
-        font-weight: 800;
-        color: #244b32;
-        margin-bottom: 22px;
+        gap: 11px;
+        margin-bottom: 18px;
     }
 
-    .sidebar-title span {
+    .sidebar-heading-line {
         width: 4px;
-        height: 22px;
+        height: 24px;
         border-radius: 5px;
-        background: var(--kua-green);
+        background: var(--green);
     }
 
-    .sidebar-berita-item {
+    .sidebar-heading h4 {
+        color: var(--text-dark);
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .latest-news-item {
         display: flex;
-        gap: 14px;
-        padding: 14px 0;
+        align-items: center;
+        gap: 13px;
+        padding: 13px 0;
         border-bottom: 1px solid #edf2ee;
         text-decoration: none;
-        transition: transform 0.2s;
+        transition: .2s ease;
     }
 
-    .sidebar-berita-item:last-of-type {
+    .latest-news-item:last-child {
         border-bottom: none;
+        padding-bottom: 0;
     }
 
-    .sidebar-berita-item img,
-    .sidebar-image-placeholder {
-        width: 95px;
-        height: 75px;
+    .latest-news-item:hover {
+        transform: translateX(3px);
+    }
+
+    .latest-news-item img,
+    .news-placeholder {
+        width: 90px;
+        height: 72px;
         flex-shrink: 0;
         border-radius: 10px;
         object-fit: cover;
-        background: #eaf3eb;
+        background: #edf5ee;
     }
 
-    .sidebar-image-placeholder {
+    .news-placeholder {
         display: flex;
         align-items: center;
         justify-content: center;
-        color: var(--kua-green);
+        color: var(--green);
         font-size: 24px;
     }
 
-    .sidebar-berita-info {
+    .latest-news-info {
         min-width: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
     }
 
-    .sidebar-berita-info small {
-        color: #89978d;
-        font-size: 11px;
+    .latest-news-info small {
+        color: var(--text-muted);
+        font-size: 10px;
     }
 
-    .sidebar-berita-info h6 {
-        color: #3b5441;
-        font-size: 13px;
+    .latest-news-info h6 {
+        color: #344b3b;
+        font-size: 12px;
+        line-height: 1.55;
         font-weight: 700;
-        line-height: 1.5;
-        margin-top: 5px;
-        margin-bottom: 0;
-        transition: color 0.2s;
+        margin: 5px 0 0;
+        transition: color .2s;
     }
 
-    .sidebar-berita-item:hover h6 {
-        color: var(--kua-green);
+    .latest-news-item:hover h6 {
+        color: var(--green);
     }
 
-    .sidebar-kontak {
-        background: #edf6ef;
-        border-radius: 14px;
-        padding: 24px;
-        margin-top: 28px;
-        border: 1px solid #d9e8dc;
+    /* CONTACT CARD */
+
+    .contact-card {
+        position: relative;
+        overflow: hidden;
+        margin-top: 20px;
+        padding: 25px;
+        border-radius: 17px;
+        background: linear-gradient(140deg, #10472e, #16834a);
+        color: white;
+        box-shadow: 0 12px 25px rgba(16, 100, 58, .13);
     }
 
-    .sidebar-kontak-icon {
+    .contact-card::after {
+        content: "";
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        border: 25px solid rgba(255, 255, 255, .07);
+        border-radius: 50%;
+        right: -55px;
+        bottom: -70px;
+        pointer-events: none;
+    }
+
+    .contact-icon {
         width: 45px;
         height: 45px;
-        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #d8ebdc;
-        color: var(--kua-green);
+        background: rgba(255, 255, 255, .15);
+        border-radius: 12px;
         font-size: 20px;
-        margin-bottom: 14px;
+        margin-bottom: 17px;
     }
 
-    .sidebar-kontak h5 {
-        color: #244b32;
-        font-size: 15px;
+    .contact-eyebrow {
+        font-size: 9px;
+        letter-spacing: 1.5px;
         font-weight: 800;
-        margin-bottom: 8px;
+        opacity: .75;
     }
 
-    .sidebar-kontak p {
-        color: #6a7d71;
-        font-size: 13px;
-        line-height: 1.7;
-        margin-bottom: 15px;
-    }
-
-    .sidebar-kontak a {
-        color: var(--kua-green);
-        text-decoration: none;
-        font-size: 13px;
+    .contact-card h4 {
+        font-size: 17px;
+        line-height: 1.5;
         font-weight: 800;
+        margin: 8px 0;
+    }
+
+    .contact-card p {
+        color: rgba(255, 255, 255, .83);
+        font-size: 12px;
+        line-height: 1.8;
+        margin-bottom: 17px;
+    }
+
+    .contact-card a {
+        position: relative;
+        z-index: 1;
         display: inline-flex;
         align-items: center;
+        padding: 9px 14px;
+        background: white;
+        color: var(--green-dark);
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 800;
+        transition: .2s ease;
     }
 
-    .sidebar-kontak a:hover {
-        text-decoration: underline;
+    .contact-card a:hover {
+        background: #e9f5ec;
+        transform: translateY(-2px);
     }
 
-    @media(max-width: 767px) {
-        .detail-berita-header {
-            padding: 35px 0 45px;
+    /* RESPONSIVE */
+
+    @media (max-width: 991px) {
+        .news-sidebar {
+            position: static;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .detail-hero {
+            padding: 35px 0 42px;
         }
 
-        .detail-berita-section {
-            padding: 30px 0 50px;
+        .hero-content h1 {
+            font-size: 27px;
         }
 
-        .artikel-image {
+        .hero-meta {
+            gap: 10px 15px;
+        }
+
+        .detail-section {
+            padding: 25px 0 45px;
+        }
+
+        .article-cover {
             height: 250px;
         }
 
-        .artikel-content {
-            padding: 24px;
+        .article-body {
+            padding: 24px 21px;
         }
 
-        .artikel-content h2 {
-            font-size: 22px;
+        .article-body h2 {
+            font-size: 21px;
         }
 
-        .komentar-card {
-            padding: 22px;
+        .article-content {
+            font-size: 14px;
         }
 
-        .komentar-heading h3 {
+        .comment-card {
+            padding: 22px 18px;
+        }
+
+        .comment-heading h3 {
             font-size: 20px;
+        }
+
+        .comment-form-user {
+            gap: 10px;
+        }
+
+        .comment-form-footer {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .comment-form-footer .btn-comment {
+            width: 100%;
+        }
+
+        .login-box {
+            padding: 17px;
+            gap: 12px;
+        }
+
+        .sidebar-card {
+            padding: 20px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .comment-heading {
+            align-items: flex-start;
+        }
+
+        .comment-count {
+            width: 43px;
+            height: 43px;
+            font-size: 14px;
+        }
+
+        .user-avatar,
+        .comment-avatar {
+            width: 36px;
+            height: 36px;
+            font-size: 14px;
+        }
+
+        .share-section {
+            align-items: flex-start;
+            flex-direction: column;
         }
     }
 </style>

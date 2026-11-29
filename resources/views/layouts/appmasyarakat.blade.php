@@ -1,13 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>@yield('title', 'Dashboard Masyarakat')</title>
 
-    <link rel="icon" type="image/png" href="{{ asset('7.png') }}?v=2">
+    <link rel="icon" type="image/png" href="{{ asset('foto/masyarakat/tamu.png') }}?v=3">
 
     {{-- Bootstrap --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -44,7 +44,8 @@
             font-family: 'Poppins', sans-serif;
         }
 
-        html, body {
+        html,
+        body {
             margin: 0;
             padding: 0;
             min-height: 100%;
@@ -375,41 +376,41 @@
 
             {{-- SUCCESS --}}
             @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show mb-4">
-                    <i class="bi bi-check-circle me-2"></i>
-                    {{ session('success') }}
+            <div class="alert alert-success alert-dismissible fade show mb-4">
+                <i class="bi bi-check-circle me-2"></i>
+                {{ session('success') }}
 
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
             @endif
 
             {{-- ERROR --}}
             @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show mb-4">
-                    <i class="bi bi-exclamation-circle me-2"></i>
-                    {{ session('error') }}
+            <div class="alert alert-danger alert-dismissible fade show mb-4">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                {{ session('error') }}
 
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
             @endif
 
             {{-- VALIDATION ERROR --}}
             @if($errors->any())
-                <div class="alert alert-danger alert-dismissible fade show mb-4">
+            <div class="alert alert-danger alert-dismissible fade show mb-4">
 
-                    <strong>
-                        <i class="bi bi-exclamation-triangle me-2"></i>
-                        Terjadi kesalahan
-                    </strong>
+                <strong>
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Terjadi kesalahan
+                </strong>
 
-                    <ul class="mb-0 mt-2">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                <ul class="mb-0 mt-2">
+                    @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
 
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
             @endif
 
             {{-- CONTENT --}}
@@ -426,12 +427,12 @@
 
     {{-- SIDEBAR CONTROL --}}
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
 
             const sidebar = document.getElementById('masyarakatSidebar');
             const overlay = document.getElementById('sidebarOverlay');
 
-            window.toggleMasyarakatSidebar = function () {
+            window.toggleMasyarakatSidebar = function() {
 
                 if (window.innerWidth <= 767) {
                     sidebar.classList.toggle('show');
@@ -442,7 +443,7 @@
                 }
             };
 
-            window.openMasyarakatSidebar = function () {
+            window.openMasyarakatSidebar = function() {
                 if (window.innerWidth <= 767) {
                     sidebar.classList.add('show');
                     overlay.classList.add('show');
@@ -450,7 +451,7 @@
                 }
             };
 
-            window.closeMasyarakatSidebar = function () {
+            window.closeMasyarakatSidebar = function() {
                 sidebar.classList.remove('show');
                 overlay.classList.remove('show');
                 document.body.classList.remove('sidebar-open');
@@ -460,21 +461,21 @@
                 overlay.addEventListener('click', closeMasyarakatSidebar);
             }
 
-            document.addEventListener('keydown', function (event) {
+            document.addEventListener('keydown', function(event) {
                 if (event.key === 'Escape') {
                     closeMasyarakatSidebar();
                 }
             });
 
-            sidebar.querySelectorAll('.sidebar-menu a').forEach(function (link) {
-                link.addEventListener('click', function () {
+            sidebar.querySelectorAll('.sidebar-menu a').forEach(function(link) {
+                link.addEventListener('click', function() {
                     if (window.innerWidth <= 767) {
                         closeMasyarakatSidebar();
                     }
                 });
             });
 
-            window.addEventListener('resize', function () {
+            window.addEventListener('resize', function() {
                 if (window.innerWidth > 767) {
                     closeMasyarakatSidebar();
                     document.body.classList.remove('sidebar-collapsed');
@@ -487,4 +488,5 @@
     @stack('scripts')
 
 </body>
+
 </html>

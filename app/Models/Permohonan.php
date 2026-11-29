@@ -2,26 +2,37 @@
 
 namespace App\Models;
 
+
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Permohonan extends Model
 {
     protected $table = 'permohonan';
 
-    protected $guarded = ['id'];
-
-    protected $casts = [
-        'tanggal_pengajuan' => 'date',
+    protected $fillable = [
+        'masyarakat_id',
+        'layanan_id',
+        'nama_pemohon',
+        'no_hp',
+        'alamat',
+        'tanggal_pengajuan',
+        'keterangan',
+        'status',
+        'catatan_admin',
     ];
 
-    public function user(): BelongsTo
+    /**
+     * Relasi ke tabel masyarakat
+     */
+    public function masyarakat()
     {
-        // Diubah dari User::class menjadi ModelUser::class
-        return $this->belongsTo(ModelUser::class, 'user_id');
+        return $this->belongsTo(Masyarakat::class, 'masyarakat_id');
     }
 
-    public function layanan(): BelongsTo
+    /**
+     * Relasi ke tabel layanan
+     */
+    public function layanan()
     {
         return $this->belongsTo(Layanan::class, 'layanan_id');
     }

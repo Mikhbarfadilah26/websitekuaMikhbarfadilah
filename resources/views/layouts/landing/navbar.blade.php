@@ -1,21 +1,19 @@
-
 {{-- =========================================================
      NAVBAR KUA KARANG BARU
-     VERSI FINAL RESPONSIVE - TEMA HIJAU SOFT
+     FINAL RESPONSIVE - TEMA HIJAU SOFT
 ========================================================= --}}
 
 @php
-    use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\DB;
 
-    $dataLayananNavbar = DB::table('layanan')
-        ->orderBy('id', 'asc')
-        ->get();
+$dataLayananNavbar = DB::table('layanan')
+    ->orderBy('id', 'asc')
+    ->get();
 
-    $tampilkanTopbar =
-        request()->routeIs('landing') ||
-        request()->routeIs('landing.beranda');
+$tampilkanTopbar =
+    request()->routeIs('landing') ||
+    request()->routeIs('landing.beranda');
 @endphp
-
 
 {{-- =========================================================
      TOPBAR BERANDA
@@ -23,35 +21,27 @@
 
 @if ($tampilkanTopbar)
 
-    <div class="top-navbar-kua">
+<div class="top-navbar-kua">
 
-        <div class="top-marquee">
-
-            <div class="top-welcome">
-
-                <i class="fas fa-mosque me-2"></i>
-
-                Assalamu'alaikum Warahmatullahi Wabarakatuh.
-                Selamat Datang di Website Layanan KUA Kecamatan Karang Baru.
-                Kami hadir dengan sepenuh hati untuk memberikan pelayanan yang amanah,
-                profesional, ramah, transparan, dan mudah bagi seluruh masyarakat.
-                Semoga setiap pelayanan menjadi jalan kebaikan dan membawa keberkahan
-                bagi kita semua. Mari bersama-sama mewujudkan pelayanan KUA yang
-                santun, cepat, mudah, transparan, dan penuh dengan nilai-nilai Islam.
-
-            </div>
-
+    <div class="top-marquee">
+        <div class="top-welcome">
+            <i class="fas fa-mosque me-2"></i>
+            Assalamu'alaikum Warahmatullahi Wabarakatuh.
+            Selamat Datang di Website Layanan KUA Kecamatan Karang Baru.
+            Kami hadir dengan sepenuh hati untuk memberikan pelayanan yang amanah,
+            profesional, ramah, transparan, dan mudah bagi seluruh masyarakat.
+            Semoga setiap pelayanan menjadi jalan kebaikan dan membawa keberkahan
+            bagi kita semua. Mari bersama-sama mewujudkan pelayanan KUA yang
+            santun, cepat, mudah, transparan, dan penuh dengan nilai-nilai Islam.
         </div>
-
-        <div class="top-date-kua">
-
-            <i class="far fa-calendar-alt me-2"></i>
-
-            <span id="tanggalKua"></span>
-
-        </div>
-
     </div>
+
+    <div class="top-date-kua">
+        <i class="far fa-calendar-alt me-2"></i>
+        <span id="tanggalKua"></span>
+    </div>
+
+</div>
 
 @endif
 
@@ -65,11 +55,10 @@
 
     <div class="container navbar-container-kua">
 
-
         {{-- LOGO DAN BRAND --}}
 
         <a class="navbar-brand navbar-brand-kua"
-           href="{{ route('landing') }}">
+            href="{{ route('landing') }}">
 
             <img
                 src="{{ asset('foto/landing/7.png') }}"
@@ -113,7 +102,6 @@
 
             <ul class="navbar-nav me-auto">
 
-
                 {{-- BERANDA --}}
 
                 <li class="nav-item">
@@ -152,39 +140,33 @@
                         aria-labelledby="navbarDropdownProfil">
 
                         <li>
-
                             <a class="dropdown-item"
-                               href="{{ route('landing.sejarah') }}">
+                                href="{{ route('landing.sejarah') }}">
 
                                 <i class="fas fa-history me-2"></i>
                                 Sejarah Singkat
 
                             </a>
-
                         </li>
 
                         <li>
-
                             <a class="dropdown-item"
-                               href="{{ route('landing.visimisi') }}">
+                                href="{{ route('landing.visimisi') }}">
 
                                 <i class="fas fa-bullseye me-2"></i>
                                 Visi & Misi
 
                             </a>
-
                         </li>
 
                         <li>
-
                             <a class="dropdown-item"
-                               href="{{ route('landing.tentang') }}">
+                                href="{{ route('landing.tentang') }}">
 
                                 <i class="fas fa-info-circle me-2"></i>
                                 Tentang Kami
 
                             </a>
-
                         </li>
 
                         <li>
@@ -192,15 +174,13 @@
                         </li>
 
                         <li>
-
                             <a class="dropdown-item"
-                               href="{{ url('/struktur-organisasi') }}">
+                                href="{{ url('/struktur-organisasi') }}">
 
                                 <i class="fas fa-sitemap me-2"></i>
                                 Struktur Organisasi
 
                             </a>
-
                         </li>
 
                     </ul>
@@ -232,7 +212,6 @@
                         <div class="layanan-title">
 
                             <i class="fas fa-concierge-bell me-2"></i>
-
                             LAYANAN KUA
 
                         </div>
@@ -246,7 +225,6 @@
                                 href="{{ route('layanan.show', $item->id) }}">
 
                                 <i class="fas fa-chevron-right"></i>
-
                                 <span>{{ $item->judul }}</span>
 
                             </a>
@@ -328,18 +306,52 @@
             </ul>
 
 
-            {{-- TOMBOL LOGIN DAN LOKASI --}}
+            {{-- =================================================
+                 TOMBOL LOGIN DAN LOKASI
+            ================================================= --}}
 
             <div class="navbar-buttons">
+
+                {{-- LOGIN USERS --}}
 
                 <a
                     href="{{ route('login') }}"
                     class="btn btn-login-admin">
 
-                    <i class="fas fa-user-shield"></i>
-                    <span>Login Role</span>
+                    <span class="login-icon-admin">
+                        <i class="fas fa-user-shield"></i>
+                    </span>
+
+                    <span>Login Users</span>
 
                 </a>
+
+
+                {{-- LOGIN MASYARAKAT --}}
+
+                <a
+                    href="{{ url('/masyarakat/login') }}"
+                    class="btn btn-login-masyarakat">
+
+                    <span class="login-icon-masyarakat">
+
+                        <i class="fas fa-users"></i>
+
+                    </span>
+
+                    <span class="login-text-masyarakat">
+
+                        <strong>Login Masyarakat</strong>
+                        <small>Portal pelayanan online</small>
+
+                    </span>
+
+                    <i class="fas fa-arrow-right login-arrow"></i>
+
+                </a>
+
+
+                {{-- LOKASI --}}
 
                 <a
                     href="https://maps.google.com/?q=KUA+Karang+Baru+Aceh+Tamiang"
@@ -367,10 +379,6 @@
 
 <style>
 
-/* =========================================================
-   WARNA UTAMA
-========================================================= */
-
 :root {
     --kua-green: #367b59;
     --kua-green-dark: #285f43;
@@ -395,13 +403,11 @@
     display: flex;
     align-items: center;
     overflow: hidden;
-    background: linear-gradient(
-        90deg,
+    background: linear-gradient(90deg,
         #285f43,
         #367b59,
         #438563,
-        #367b59
-    );
+        #367b59);
     color: #fff;
     border-bottom: 1px solid rgba(255,255,255,.1);
     box-shadow: 0 3px 12px rgba(41,91,59,.15);
@@ -433,8 +439,13 @@
 }
 
 @keyframes topRunningText {
-    from { transform: translateX(100%); }
-    to { transform: translateX(-100%); }
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(-100%);
+    }
 }
 
 .top-date-kua {
@@ -538,8 +549,13 @@
 }
 
 @keyframes runningText {
-    0% { transform: translateX(100%); }
-    100% { transform: translateX(-100%); }
+    0% {
+        transform: translateX(100%);
+    }
+
+    100% {
+        transform: translateX(-100%);
+    }
 }
 
 .brand-text small {
@@ -620,7 +636,7 @@
 
 
 /* =========================================================
-   DROPDOWN PROFIL - HIJAU SOFT
+   DROPDOWN PROFIL
 ========================================================= */
 
 .navbar-kua .profil-menu {
@@ -671,7 +687,7 @@
 
 
 /* =========================================================
-   DROPDOWN LAYANAN - HIJAU SOFT
+   DROPDOWN LAYANAN
 ========================================================= */
 
 .layanan-dropdown {
@@ -802,31 +818,146 @@
 }
 
 .navbar-buttons .btn {
-    height: 40px;
+    height: 42px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 0 13px;
-    border-radius: 25px;
+    gap: 8px;
+    padding: 0 14px;
+    border-radius: 12px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
+    text-decoration: none;
     transition: all .25s ease;
 }
 
+
+/* LOGIN USERS */
+
 .btn-login-admin {
-    min-width: 125px;
     color: #fff !important;
-    background: #367b59;
-    border: 1px solid #7eae8a;
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.25);
 }
 
 .btn-login-admin:hover {
     color: #285f43 !important;
     background: #eaf3eb;
+    border-color: #eaf3eb;
     transform: translateY(-2px);
 }
+
+.login-icon-admin {
+    width: 27px;
+    height: 27px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(255,255,255,.14);
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   LOGIN MASYARAKAT - PREMIUM SOFT GREEN
+========================================================= */
+
+.btn-login-masyarakat {
+    position: relative;
+    overflow: hidden;
+    min-width: 185px;
+    height: 46px !important;
+    padding: 5px 12px !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px !important;
+    color: #285f43 !important;
+    background: linear-gradient(135deg, #f4faf4, #e0efe2);
+    border: 1px solid #c6dfca !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 12px rgba(16,55,35,.12);
+}
+
+.btn-login-masyarakat::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        110deg,
+        transparent 20%,
+        rgba(255,255,255,.5) 50%,
+        transparent 80%
+    );
+    transform: translateX(-120%);
+    transition: transform .6s ease;
+}
+
+.btn-login-masyarakat:hover::before {
+    transform: translateX(120%);
+}
+
+.btn-login-masyarakat:hover {
+    color: #285f43 !important;
+    background: linear-gradient(135deg, #e7f4e8, #cfe6d3);
+    border-color: #a9d0b2 !important;
+    box-shadow: 0 7px 17px rgba(16,55,35,.18);
+    transform: translateY(-2px);
+}
+
+.login-icon-masyarakat {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: linear-gradient(135deg, #438563, #285f43);
+    border-radius: 11px;
+    box-shadow: 0 3px 7px rgba(40,95,67,.18);
+    font-size: 14px;
+}
+
+.login-text-masyarakat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    line-height: 1.15;
+    flex: 1;
+}
+
+.login-text-masyarakat strong {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .1px;
+    color: #285f43;
+}
+
+.login-text-masyarakat small {
+    margin-top: 3px;
+    color: #66816c;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.login-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #367b59;
+    font-size: 12px;
+    transition: transform .25s ease;
+}
+
+.btn-login-masyarakat:hover .login-arrow {
+    transform: translateX(4px);
+}
+
+
+/* LOKASI */
 
 .btn-location {
     min-width: 95px;
@@ -1042,10 +1173,24 @@
         flex-direction: column;
         width: 100%;
         margin: 12px 0 0;
+        gap: 8px;
     }
 
     .navbar-kua .navbar-buttons .btn {
         width: 100%;
+    }
+
+    .navbar-kua .btn-login-masyarakat {
+        justify-content: flex-start;
+        padding: 7px 14px !important;
+    }
+
+    .navbar-kua .login-text-masyarakat {
+        align-items: flex-start;
+    }
+
+    .navbar-kua .login-arrow {
+        margin-left: auto;
     }
 
     .navbar-kua .dropdown-menu,
@@ -1110,8 +1255,10 @@
 @media (prefers-reduced-motion: reduce) {
 
     .top-welcome,
-    .running-wrapper span {
+    .running-wrapper span,
+    .btn-login-masyarakat::before {
         animation: none;
+        transition: none;
     }
 
 }

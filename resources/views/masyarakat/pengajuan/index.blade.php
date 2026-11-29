@@ -73,11 +73,13 @@
     border-radius: 8px;
     font-size: 13px;
     font-weight: 700;
+    transition: .2s;
 }
 
 .pmh-btn-primary:hover {
     background: #095fce;
     color: #fff;
+    transform: translateY(-1px);
 }
 
 .pmh-table {
@@ -110,9 +112,18 @@
     border-bottom: 0;
 }
 
+.pmh-table tbody tr:hover {
+    background: #fafcff;
+}
+
 .pmh-number {
     font-weight: 750;
     color: #1677ee;
+    white-space: nowrap;
+}
+
+.pmh-date {
+    white-space: nowrap;
 }
 
 .pmh-status {
@@ -134,8 +145,24 @@
     color: #1761bf;
 }
 
+.status-selesai {
+    background: #dcfce7;
+    color: #16834c;
+}
+
+.status-ditolak {
+    background: #fee2e2;
+    color: #dc3545;
+}
+
+.status-default {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
 .pmh-action {
     display: flex;
+    align-items: center;
     gap: 6px;
 }
 
@@ -150,6 +177,12 @@
     border-radius: 7px;
     text-decoration: none;
     cursor: pointer;
+    transition: .2s;
+}
+
+.pmh-action a:hover,
+.pmh-action button:hover {
+    transform: translateY(-2px);
 }
 
 .pmh-edit {
@@ -208,28 +241,48 @@
                 Pengajuan Layanan
             </h4>
 
-            <p>Kelola permohonan layanan KUA Karang Baru Anda.</p>
+            <p>
+                Kelola permohonan layanan KUA Karang Baru Anda.
+            </p>
         </div>
 
         <a href="{{ route('masyarakat.pengajuan.create') }}"
            class="pmh-btn-primary">
+
             <i class="bi bi-plus-lg"></i>
             Buat Pengajuan
+
         </a>
 
     </div>
 
-
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show small">
+
             <i class="bi bi-check-circle-fill me-2"></i>
             {{ session('success') }}
 
-            <button type="button" class="btn-close"
-                    data-bs-dismiss="alert"></button>
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
         </div>
     @endif
 
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show small">
+
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            {{ session('error') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    @endif
 
     <div class="pmh-card">
 
@@ -245,7 +298,6 @@
             </span>
 
         </div>
-
 
         @if($permohonan->count())
 
@@ -268,13 +320,30 @@
 
                         @foreach($permohonan as $item)
 
+                            @php
+                                $tanggal = $item->tanggal_pengajuan
+                                    ? \Carbon\Carbon::parse($item->tanggal_pengajuan)->format('d/m/Y')
+                                    : '-';
+
+                                $status = strtolower($item->status ?? '');
+
+                                $statusClass = in_array($status, [
+                                    'diajukan',
+                                    'diproses',
+                                    'selesai',
+                                    'ditolak'
+                                ]) ? 'status-' . $status : 'status-default';
+                            @endphp
+
                             <tr>
 
-                                <td>{{ $loop->iteration + $permohonan->firstItem() - 1 }}</td>
+                                <td>
+                                    {{ $loop->iteration + $permohonan->firstItem() - 1 }}
+                                </td>
 
                                 <td>
                                     <span class="pmh-number">
-                                        {{ $item->nomor_permohonan }}
+                                        {{ $item->nomor_permohonan ?? '-' }}
                                     </span>
                                 </td>
 
@@ -283,12 +352,15 @@
                                 </td>
 
                                 <td>
-                                    {{ $item->tanggal_pengajuan->format('d/m/Y') }}
+                                    <span class="pmh-date">
+                                        <i class="bi bi-calendar3 me-1 text-muted"></i>
+                                        {{ $tanggal }}
+                                    </span>
                                 </td>
 
                                 <td>
-                                    <span class="pmh-status status-{{ $item->status }}">
-                                        {{ ucfirst($item->status) }}
+                                    <span class="pmh-status {{ $statusClass }}">
+                                        {{ ucfirst($status ?: 'Belum ada status') }}
                                     </span>
                                 </td>
 
@@ -300,8 +372,10 @@
 
                                             <a href="{{ route('masyarakat.pengajuan.edit', $item->id) }}"
                                                class="pmh-edit"
-                                               title="Edit">
+                                               title="Edit Pengajuan">
+
                                                 <i class="bi bi-pencil-square"></i>
+
                                             </a>
 
                                             <form action="{{ route('masyarakat.pengajuan.destroy', $item->id) }}"
@@ -313,16 +387,25 @@
 
                                                 <button type="submit"
                                                         class="pmh-delete"
-                                                        title="Batalkan">
+                                                        title="Batalkan Pengajuan">
+
                                                     <i class="bi bi-trash"></i>
+
                                                 </button>
 
                                             </form>
 
+                                        @elseif($item->status === 'diproses')
+
+                                            <span class="text-primary small">
+                                                <i class="bi bi-hourglass-split me-1"></i>
+                                                Sedang diproses
+                                            </span>
+
                                         @else
 
                                             <span class="text-muted small">
-                                                Sedang diproses
+                                                Tidak ada aksi
                                             </span>
 
                                         @endif
@@ -353,12 +436,16 @@
 
                 <h6>Belum Ada Pengajuan</h6>
 
-                <p>Anda belum memiliki pengajuan layanan aktif.</p>
+                <p>
+                    Anda belum memiliki pengajuan layanan aktif.
+                </p>
 
                 <a href="{{ route('masyarakat.pengajuan.create') }}"
                    class="pmh-btn-primary">
+
                     <i class="bi bi-plus-lg"></i>
                     Buat Pengajuan Sekarang
+
                 </a>
 
             </div>

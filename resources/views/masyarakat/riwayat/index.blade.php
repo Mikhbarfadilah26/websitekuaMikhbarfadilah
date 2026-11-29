@@ -18,6 +18,7 @@
     font-size: 22px;
     font-weight: 800;
     margin-bottom: 5px;
+    color: #263445;
 }
 
 .riwayat-heading p {
@@ -43,6 +44,7 @@
     font-size: 15px;
     font-weight: 750;
     margin: 0;
+    color: #263445;
 }
 
 .riwayat-table {
@@ -72,6 +74,7 @@
 .riwayat-nomor {
     color: #1677ee;
     font-weight: 750;
+    white-space: nowrap;
 }
 
 .riwayat-status {
@@ -103,6 +106,11 @@
     background: #fee2e2;
 }
 
+.riwayat-status-default {
+    color: #64748b;
+    background: #f1f5f9;
+}
+
 .riwayat-empty {
     text-align: center;
     padding: 45px 15px;
@@ -122,13 +130,31 @@
     color: #8491a5;
     font-size: 12px;
 }
-</style>
 
+.riwayat-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.riwayat-keterangan {
+    max-width: 220px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width: 768px) {
+    .riwayat-heading h4 {
+        font-size: 19px;
+    }
+
+    .riwayat-card-header {
+        padding: 16px;
+    }
+}
+</style>
 
 <div class="riwayat-pmh">
 
     <div class="riwayat-heading">
-
         <h4>
             <i class="bi bi-clock-history text-primary"></i>
             Riwayat Permohonan
@@ -137,21 +163,16 @@
         <p>
             Pantau seluruh perkembangan permohonan layanan Anda.
         </p>
-
     </div>
-
 
     <div class="riwayat-card">
 
         <div class="riwayat-card-header">
-
             <h5>
                 <i class="bi bi-journal-text text-primary me-2"></i>
                 Data Riwayat Pengajuan
             </h5>
-
         </div>
-
 
         @if($permohonan->count())
 
@@ -160,7 +181,6 @@
                 <table class="riwayat-table">
 
                     <thead>
-
                         <tr>
                             <th>No.</th>
                             <th>Nomor Permohonan</th>
@@ -169,13 +189,19 @@
                             <th>Status</th>
                             <th>Keterangan</th>
                         </tr>
-
                     </thead>
-
 
                     <tbody>
 
                         @foreach($permohonan as $item)
+
+                            @php
+                                $tanggal = $item->tanggal_pengajuan
+                                    ? \Carbon\Carbon::parse($item->tanggal_pengajuan)->format('d/m/Y')
+                                    : '-';
+
+                                $status = strtolower($item->status ?? '');
+                            @endphp
 
                             <tr>
 
@@ -185,7 +211,7 @@
 
                                 <td>
                                     <span class="riwayat-nomor">
-                                        {{ $item->nomor_permohonan }}
+                                        {{ $item->nomor_permohonan ?? '-' }}
                                     </span>
                                 </td>
 
@@ -194,19 +220,25 @@
                                 </td>
 
                                 <td>
-                                    {{ $item->tanggal_pengajuan->format('d/m/Y') }}
+                                    <i class="bi bi-calendar3 me-1 text-muted"></i>
+                                    {{ $tanggal }}
                                 </td>
 
                                 <td>
+                                    <span class="riwayat-status
+                                        {{ in_array($status, ['diajukan', 'diproses', 'selesai', 'ditolak'])
+                                            ? 'riwayat-'.$status
+                                            : 'riwayat-status-default' }}">
 
-                                    <span class="riwayat-status riwayat-{{ $item->status }}">
-                                        {{ ucfirst($item->status) }}
+                                        {{ ucfirst($status ?: 'Belum ada status') }}
+
                                     </span>
-
                                 </td>
 
                                 <td>
-                                    {{ $item->keterangan ?: '-' }}
+                                    <div class="riwayat-keterangan">
+                                        {{ $item->keterangan ?: '-' }}
+                                    </div>
                                 </td>
 
                             </tr>
@@ -218,7 +250,6 @@
                 </table>
 
             </div>
-
 
             <div class="p-3 border-top">
                 {{ $permohonan->links() }}
