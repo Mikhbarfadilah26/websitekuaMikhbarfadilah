@@ -74,11 +74,18 @@
                     </a>
                 </li>
 
-                {{-- KELOLA PENGAJUAN --}}
+                {{-- KELOLA PERMOHONAN --}}
                 <li class="nav-item">
-                    <a href="{{ route('petugas.pengajuan.index') }}" class="nav-link {{ request()->routeIs('petugas.pengajuan*') ? 'active' : '' }}">
+                    <a href="{{ route('petugas.permohonan.index') }}"
+                        class="nav-link {{ request()->routeIs('petugas.permohonan.*') ? 'active' : '' }}">
                         <i class="nav-icon bi bi-file-earmark-text-fill"></i>
-                        <p>Kelola Pengajuan</p>
+                        <p>Kelola Permohonan</p>
+
+                        @if(isset($totalPermohonan) && $totalPermohonan > 0)
+                        <span class="badge bg-success rounded-pill ms-auto">
+                            {{ $totalPermohonan }}
+                        </span>
+                        @endif
                     </a>
                 </li>
 

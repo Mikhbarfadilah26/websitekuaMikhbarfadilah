@@ -42,7 +42,7 @@ use App\Http\Controllers\Admin\ControllerLayanan as AdminControllerLayanan;
 use App\Http\Controllers\Admin\ControllerLaporan;
 use App\Http\Controllers\Admin\ControllerPersyaratan;
 use App\Http\Controllers\Admin\ControllerSaran;
-use App\Http\Controllers\Admin\ControllerPengajuan;
+use App\Http\Controllers\Admin\ControllerPermohonan as AdminControllerPermohonan;
 use App\Http\Controllers\Admin\ControllerKomentarBerita as AdminKomentarBerita;
 
 // =====================================================
@@ -52,7 +52,7 @@ use App\Http\Controllers\Petugas\ControllerBeritaPetugas;
 use App\Http\Controllers\Petugas\ControllerProfilePetugas;
 use App\Http\Controllers\Petugas\ControllerLayananPetugas;
 use App\Http\Controllers\Petugas\ControllerPersyaratanPetugas;
-use App\Http\Controllers\Petugas\ControllerPengajuanPetugas;
+use App\Http\Controllers\Petugas\ControllerPermohonanPetugas;
 use App\Http\Controllers\Petugas\ControllerMasyarakatPetugas;
 use App\Http\Controllers\Petugas\ControllerSaranPetugas;
 use App\Http\Controllers\Petugas\ControllerKomentarBeritaPetugas;
@@ -132,9 +132,12 @@ Route::middleware(['auth:web'])->prefix('petugas')->name('petugas.')->group(func
     Route::resource('layanan', ControllerLayananPetugas::class);
     Route::resource('persyaratan', ControllerPersyaratanPetugas::class);
 
-    Route::get('/pengajuan', [ControllerPengajuanPetugas::class, 'index'])->name('pengajuan.index');
-    Route::patch('/pengajuan/{id}/status', [ControllerPengajuanPetugas::class, 'updateStatus'])->name('pengajuan.status');
-    Route::delete('/pengajuan/{id}', [ControllerPengajuanPetugas::class, 'destroy'])->name('pengajuan.destroy');
+    // =====================================================
+    // PERMOHONAN PETUGAS
+    // =====================================================
+    Route::get('/permohonan', [ControllerPermohonanPetugas::class, 'index'])->name('permohonan.index');
+    Route::patch('/permohonan/{id}/status', [ControllerPermohonanPetugas::class, 'updateStatus'])->name('permohonan.status');
+    Route::delete('/permohonan/{id}', [ControllerPermohonanPetugas::class, 'destroy'])->name('permohonan.destroy');
 
     Route::resource('masyarakat', ControllerMasyarakatPetugas::class);
     Route::patch('masyarakat/{masyarakat}/setujui', [ControllerMasyarakatPetugas::class, 'setujui'])->name('masyarakat.setujui');
@@ -143,10 +146,12 @@ Route::middleware(['auth:web'])->prefix('petugas')->name('petugas.')->group(func
     Route::get('/saran/{id}', [ControllerSaranPetugas::class, 'show'])->name('saran.show');
     Route::post('/saran/{id}/balas', [ControllerSaranPetugas::class, 'balas'])->name('saran.balas');
     Route::delete('/saran/{id}', [ControllerSaranPetugas::class, 'destroy'])->name('saran.destroy');
+    
     // KOMENTAR BERITA PETUGAS
     Route::get('/komentar-berita', [ControllerKomentarBeritaPetugas::class, 'index'])->name('komentar.index');
     Route::put('/komentar-berita/{id}/balas', [ControllerKomentarBeritaPetugas::class, 'balas'])->name('komentar.balas');
     Route::delete('/komentar-berita/{id}', [ControllerKomentarBeritaPetugas::class, 'destroy'])->name('komentar.destroy');
+    
     Route::get('/laporan', [ControllerLaporanPetugas::class, 'index'])->name('laporan.index');
     Route::get('/laporan/cetak', [ControllerLaporanPetugas::class, 'cetak'])->name('laporan.cetak');
 });
@@ -166,7 +171,6 @@ Route::middleware(['auth:web'])->group(function () {
     // Laporan & Cetak Laporan Resmi Admin
     Route::get('/admin/laporan', [ControllerLaporan::class, 'index'])->name('admin.laporan.index');
     Route::get('/admin/laporan/cetak', [ControllerLaporan::class, 'cetak'])->name('admin.laporan.cetak');
-    
 
     // Grup Prefix Admin
     Route::prefix('admin')->name('admin.')->group(function () {
@@ -194,10 +198,10 @@ Route::middleware(['auth:web'])->group(function () {
         Route::put('/komentar-berita/{id}/balas', [AdminKomentarBerita::class, 'balas'])->name('komentar.balas');
         Route::delete('/komentar-berita/{id}', [AdminKomentarBerita::class, 'destroy'])->name('komentar.destroy');
 
-        // Pengajuan
-        Route::get('/pengajuan', [ControllerPengajuan::class, 'index'])->name('pengajuan.index');
-        Route::patch('/pengajuan/{id}/status', [ControllerPengajuan::class, 'updateStatus'])->name('pengajuan.status');
-        Route::delete('/pengajuan/{id}', [ControllerPengajuan::class, 'destroy'])->name('pengajuan.destroy');
+        // Permohonan Admin
+        Route::get('/permohonan', [AdminControllerPermohonan::class, 'index'])->name('permohonan.index');
+        Route::patch('/permohonan/{id}/status', [AdminControllerPermohonan::class, 'updateStatus'])->name('permohonan.status');
+        Route::delete('/permohonan/{id}', [AdminControllerPermohonan::class, 'destroy'])->name('permohonan.destroy');
 
         // Kelola Masyarakat oleh Admin
         Route::resource('masyarakat', AdminControllerMasyarakat::class);
@@ -229,13 +233,13 @@ Route::middleware(['auth:masyarakat'])->group(function () {
     Route::get('/masyarakat/berita', [ControllerBeritaMasyarakat::class, 'index'])->name('masyarakat.berita');
     Route::get('/masyarakat/berita/{slug}', [ControllerBeritaMasyarakat::class, 'show'])->name('masyarakat.berita.show');
 
-    // Pengajuan Permohonan
-    Route::get('/masyarakat/pengajuan', [ControllerPermohonan::class, 'index'])->name('masyarakat.pengajuan.index');
-    Route::get('/masyarakat/pengajuan/create', [ControllerPermohonan::class, 'create'])->name('masyarakat.pengajuan.create');
-    Route::post('/masyarakat/pengajuan', [ControllerPermohonan::class, 'store'])->name('masyarakat.pengajuan.store');
-    Route::get('/masyarakat/pengajuan/{id}/edit', [ControllerPermohonan::class, 'edit'])->whereNumber('id')->name('masyarakat.pengajuan.edit');
-    Route::put('/masyarakat/pengajuan/{id}', [ControllerPermohonan::class, 'update'])->whereNumber('id')->name('masyarakat.pengajuan.update');
-    Route::delete('/masyarakat/pengajuan/{id}', [ControllerPermohonan::class, 'destroy'])->whereNumber('id')->name('masyarakat.pengajuan.destroy');
+    // Permohonan Masyarakat
+    Route::get('/masyarakat/permohonan', [ControllerPermohonan::class, 'index'])->name('masyarakat.permohonan.index');
+    Route::get('/masyarakat/permohonan/create', [ControllerPermohonan::class, 'create'])->name('masyarakat.permohonan.create');
+    Route::post('/masyarakat/permohonan', [ControllerPermohonan::class, 'store'])->name('masyarakat.permohonan.store');
+    Route::get('/masyarakat/permohonan/{id}/edit', [ControllerPermohonan::class, 'edit'])->whereNumber('id')->name('masyarakat.permohonan.edit');
+    Route::put('/masyarakat/permohonan/{id}', [ControllerPermohonan::class, 'update'])->whereNumber('id')->name('masyarakat.permohonan.update');
+    Route::delete('/masyarakat/permohonan/{id}', [ControllerPermohonan::class, 'destroy'])->whereNumber('id')->name('masyarakat.permohonan.destroy');
 
     // Riwayat Permohonan
     Route::get('/masyarakat/riwayat', [ControllerPermohonan::class, 'riwayat'])->name('masyarakat.riwayat');

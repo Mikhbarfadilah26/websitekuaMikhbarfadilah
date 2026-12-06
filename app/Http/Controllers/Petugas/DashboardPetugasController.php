@@ -7,7 +7,7 @@ use App\Models\Berita;
 use App\Models\Layanan;
 use App\Models\Saran;
 use App\Models\Masyarakat;
-use App\Models\Pengajuan;
+use App\Models\Permohonan; // <-- Gunakan Model Permohonan
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -21,7 +21,7 @@ class DashboardPetugasController
         $totalPertanyaan = 0;
         $totalMasyarakat = 0;
         $totalPersyaratan = 0;
-        $totalPengajuan = 0;
+        $totalPermohonan = 0; // <-- Ganti dari totalPengajuan menjadi totalPermohonan
         $totalSaranBaru = 0;
 
         try {
@@ -51,8 +51,8 @@ class DashboardPetugasController
         } catch (\Throwable $e) {}
 
         try {
-            if (class_exists(Pengajuan::class)) {
-                $totalPengajuan = Pengajuan::count();
+            if (class_exists(Permohonan::class)) {
+                $totalPermohonan = Permohonan::count(); // <-- Hitung dari model Permohonan
             }
         } catch (\Throwable $e) {}
 
@@ -73,7 +73,7 @@ class DashboardPetugasController
             'totalPertanyaan',
             'totalMasyarakat',
             'totalPersyaratan',
-            'totalPengajuan',
+            'totalPermohonan', // <-- Kirim ke view dengan nama totalPermohonan
             'totalSaranBaru',
             'namaPetugas',
             'fotoPetugas',

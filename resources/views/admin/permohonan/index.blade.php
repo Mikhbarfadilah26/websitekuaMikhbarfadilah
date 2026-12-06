@@ -1,16 +1,15 @@
-
 @extends('layouts.appadmin')
 
-@section('title', 'Kelola Pengajuan Masyarakat | Admin KUA')
+@section('title', 'Kelola Permohonan Layanan | Admin KUA')
 
 @section('content')
 
 <style>
-    .pengajuan-page {
+    .permohonan-page {
         padding: 25px 0;
     }
 
-    .pengajuan-header {
+    .permohonan-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -19,19 +18,19 @@
         margin-bottom: 25px;
     }
 
-    .pengajuan-header h3 {
+    .permohonan-header h3 {
         font-weight: 800;
         color: #285f43;
         margin: 0;
     }
 
-    .pengajuan-header p {
+    .permohonan-header p {
         color: #83918a;
         font-size: 13px;
         margin: 5px 0 0;
     }
 
-    .pengajuan-card {
+    .permohonan-card {
         background: #fff;
         border: none;
         border-radius: 18px;
@@ -39,27 +38,27 @@
         overflow: hidden;
     }
 
-    .pengajuan-card-header {
+    .permohonan-card-header {
         padding: 22px 24px;
         border-bottom: 1px solid #edf1ee;
     }
 
-    .pengajuan-card-header h5 {
+    .permohonan-card-header h5 {
         color: #285f43;
         font-weight: 750;
         margin: 0;
     }
 
-    .pengajuan-card-header small {
+    .permohonan-card-header small {
         color: #89958e;
     }
 
-    .pengajuan-table {
+    .permohonan-table {
         margin-bottom: 0;
-        min-width: 850px;
+        min-width: 950px;
     }
 
-    .pengajuan-table thead th {
+    .permohonan-table thead th {
         background: #f3f8f4;
         color: #41664f;
         font-size: 12px;
@@ -71,14 +70,14 @@
         white-space: nowrap;
     }
 
-    .pengajuan-table tbody td {
+    .permohonan-table tbody td {
         padding: 16px;
         border-color: #f0f2f0;
-        vertical-align: middle;
+        vertical-align: top;
         font-size: 13px;
     }
 
-    .pengajuan-table tbody tr:hover {
+    .permohonan-table tbody tr:hover {
         background: #f9fcfa;
     }
 
@@ -97,27 +96,34 @@
         color: #365d43;
     }
 
+    .nomor-permohonan {
+        color: #367b59;
+        font-weight: 750;
+        font-size: 12px;
+    }
+
     .status-badge {
         display: inline-block;
         padding: 7px 12px;
         border-radius: 30px;
         font-size: 11px;
         font-weight: 750;
+        white-space: nowrap;
     }
 
-    .status-pending {
+    .status-diajukan {
         background: #fff3cd;
         color: #946c00;
     }
 
-    .status-disetujui {
-        background: #d9f2e1;
-        color: #237442;
+    .status-diproses {
+        background: #dcecfb;
+        color: #24639b;
     }
 
     .status-selesai {
-        background: #dcecfb;
-        color: #24639b;
+        background: #d9f2e1;
+        color: #237442;
     }
 
     .status-ditolak {
@@ -143,6 +149,59 @@
     .btn-hapus {
         border-radius: 8px;
         padding: 7px 10px;
+    }
+
+    /* Styling Tombol & Box Buka Tutup Persyaratan */
+    .btn-syarat-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 6px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #285f43;
+        background: #e8f5ec;
+        border: 1px solid #c8e6cb;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .btn-syarat-toggle:hover {
+        background: #d4ebd7;
+    }
+
+    .syarat-box {
+        margin-top: 8px;
+        padding: 10px 12px;
+        background: #f8faf9;
+        border-left: 3px solid #367b59;
+        border-radius: 6px;
+        font-size: 11.5px;
+        color: #334155;
+    }
+
+    .syarat-box ul {
+        margin: 4px 0 0;
+        padding-left: 16px;
+    }
+
+    .syarat-box li {
+        margin-bottom: 3px;
+    }
+
+    /* Styling Info Antar Berkas */
+    .info-antar-berkas {
+        margin-top: 8px;
+        padding: 6px 9px;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 6px;
+        color: #92400e;
+        font-size: 11px;
+        line-height: 1.4;
+        max-width: 250px;
     }
 
     .modal-content {
@@ -185,6 +244,16 @@
         color: #285f43;
     }
 
+    .persyaratan-list {
+        padding-left: 20px;
+        margin-bottom: 0;
+    }
+
+    .persyaratan-list li {
+        margin-bottom: 5px;
+        color: #52645a;
+    }
+
     .empty-data {
         padding: 55px 20px !important;
         color: #89958e;
@@ -198,30 +267,32 @@
     }
 
     @media(max-width: 768px) {
-        .pengajuan-page {
+        .permohonan-page {
             padding: 15px 0;
         }
 
-        .pengajuan-card-header {
+        .permohonan-card-header {
             padding: 17px;
         }
 
-        .pengajuan-header h3 {
+        .permohonan-header h3 {
             font-size: 21px;
         }
     }
 </style>
 
-<div class="container-fluid pengajuan-page">
+<div class="container-fluid permohonan-page">
 
     {{-- HEADER --}}
-    <div class="pengajuan-header">
+    <div class="permohonan-header">
         <div>
             <h3>
                 <i class="bi bi-clipboard-check me-2"></i>
-                Kelola Pengajuan Masyarakat
+                Kelola Permohonan Masyarakat
             </h3>
-            <p>Kelola, periksa, dan perbarui status permohonan layanan KUA.</p>
+            <p>
+                Periksa permohonan layanan, persyaratan, dan perbarui status pelayanan KUA Karang Baru.
+            </p>
         </div>
     </div>
 
@@ -245,61 +316,70 @@
         </div>
     @endif
 
-    {{-- TABEL PENGAJUAN --}}
-    <div class="pengajuan-card">
+    {{-- DAFTAR PERMOHONAN --}}
+    <div class="permohonan-card">
 
-        <div class="pengajuan-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="permohonan-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
                 <h5>
                     <i class="bi bi-list-ul me-2"></i>
-                    Daftar Pengajuan
+                    Daftar Permohonan
                 </h5>
-                <small>Data permohonan yang dikirim oleh masyarakat.</small>
+                <small>Data permohonan layanan yang dikirim oleh masyarakat.</small>
             </div>
 
             <span class="badge rounded-pill text-bg-light border px-3 py-2">
-                Total: {{ $daftarPengajuan->total() }} Pengajuan
+                Total: {{ $daftarPermohonan->total() }} Permohonan
             </span>
         </div>
 
         <div class="table-responsive">
 
-            <table class="table pengajuan-table align-middle">
+            <table class="table permohonan-table align-middle">
 
                 <thead>
                     <tr>
                         <th>No</th>
+                        <th>Nomor Permohonan</th>
                         <th>Pemohon</th>
-                        <th>Jenis Layanan / Keterangan</th>
-                        <th>Tanggal Pengajuan</th>
-                        <th>Status</th>
+                        <th>Jenis Layanan & Persyaratan</th>
+                        <th>Tanggal Permohonan</th>
+                        <th>Status & Informasi</th>
                         <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    @forelse($daftarPengajuan as $index => $item)
+                    @forelse($daftarPermohonan as $index => $item)
 
                         @php
-                            $status = strtolower($item->status ?? 'pending');
+                            $status = strtolower($item->status ?? 'diajukan');
 
                             $statusClass = match($status) {
-                                'disetujui' => 'status-disetujui',
+                                'diajukan' => 'status-diajukan',
+                                'diproses' => 'status-diproses',
                                 'selesai' => 'status-selesai',
                                 'ditolak' => 'status-ditolak',
-                                default => 'status-pending',
+                                default => 'status-diajukan',
                             };
+
+                            // Ambil daftar persyaratan dari relasi layanan
+                            $daftarSyarat = $item->layanan->persyaratan ?? collect();
                         @endphp
 
                         <tr>
 
-                            {{-- NOMOR --}}
                             <td class="fw-bold text-muted">
-                                {{ $daftarPengajuan->firstItem() + $index }}
+                                {{ $daftarPermohonan->firstItem() + $index }}
                             </td>
 
-                            {{-- DATA MASYARAKAT --}}
+                            <td>
+                                <span class="nomor-permohonan">
+                                    {{ $item->nomor_permohonan ?? '-' }}
+                                </span>
+                            </td>
+
                             <td>
                                 <div class="pemohon-name">
                                     <i class="bi bi-person-circle me-1 text-success"></i>
@@ -311,18 +391,51 @@
                                 </div>
                             </td>
 
-                            {{-- JENIS LAYANAN --}}
                             <td>
                                 <div class="layanan-name">
-                                    {{ $item->jenis_layanan ?? $item->layanan->judul ?? $item->layanan->nama_layanan ?? 'Permohonan Layanan' }}
+                                    {{ $item->layanan->judul ?? 'Layanan tidak tersedia' }}
                                 </div>
 
-                                <small class="text-muted">
-                                    {{ \Illuminate\Support\Str::limit($item->keterangan ?? '-', 60) }}
+                                <small class="text-muted d-block mb-1">
+                                    {{ \Illuminate\Support\Str::limit($item->keterangan ?? 'Tidak ada keterangan', 55) }}
                                 </small>
+
+                                {{-- Tombol Buka/Tutup Persyaratan --}}
+                                <button type="button"
+                                        class="btn-syarat-toggle"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#syarat-admin-{{ $item->id }}"
+                                        aria-expanded="false"
+                                        aria-controls="syarat-admin-{{ $item->id }}">
+                                    <i class="bi bi-card-checklist"></i>
+                                    Lihat Persyaratan
+                                    <i class="bi bi-chevron-down ms-1"></i>
+                                </button>
+
+                                {{-- Isi Persyaratan (Collapse) --}}
+                                <div class="collapse" id="syarat-admin-{{ $item->id }}">
+                                    <div class="syarat-box">
+                                        <strong class="d-block mb-1 text-success">
+                                            Dokumen yang disiapkan:
+                                        </strong>
+
+                                        @if($daftarSyarat->count())
+                                            <ul>
+                                                @foreach($daftarSyarat as $syarat)
+                                                    <li>
+                                                        {{ $syarat->nama_persyaratan ?? $syarat->judul ?? $syarat->keterangan ?? '-' }}
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        @else
+                                            <span class="text-muted fst-italic">
+                                                Belum ada rincian persyaratan untuk layanan ini.
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
                             </td>
 
-                            {{-- TANGGAL --}}
                             <td>
                                 <div class="fw-semibold text-secondary">
                                     <i class="bi bi-calendar3 me-1"></i>
@@ -330,24 +443,30 @@
                                 </div>
                             </td>
 
-                            {{-- STATUS --}}
                             <td>
                                 <span class="status-badge {{ $statusClass }}">
-                                    @if($status === 'disetujui')
-                                        <i class="bi bi-check-circle me-1"></i>
+                                    @if($status === 'diajukan')
+                                        <i class="bi bi-clock me-1"></i>
+                                    @elseif($status === 'diproses')
+                                        <i class="bi bi-arrow-repeat me-1"></i>
                                     @elseif($status === 'selesai')
-                                        <i class="bi bi-check2-all me-1"></i>
+                                        <i class="bi bi-check-circle me-1"></i>
                                     @elseif($status === 'ditolak')
                                         <i class="bi bi-x-circle me-1"></i>
-                                    @else
-                                        <i class="bi bi-clock me-1"></i>
                                     @endif
 
                                     {{ ucfirst($status) }}
                                 </span>
+
+                                {{-- Pesan otomatis jika status belum selesai (dan bukan ditolak) --}}
+                                @if(!in_array($status, ['selesai', 'ditolak']))
+                                    <div class="info-antar-berkas">
+                                        <i class="bi bi-info-circle-fill me-1 text-warning"></i>
+                                        Silakan ingatkan pemohon untuk mengantar berkas fisik ke kantor <strong>KUA Karang Baru</strong>.
+                                    </div>
+                                @endif
                             </td>
 
-                            {{-- AKSI --}}
                             <td class="text-center">
 
                                 <button
@@ -360,10 +479,10 @@
                                 </button>
 
                                 <form
-                                    action="{{ route('admin.pengajuan.destroy', $item->id) }}"
+                                    action="{{ route('admin.permohonan.destroy', $item->id) }}"
                                     method="POST"
                                     class="d-inline"
-                                    onsubmit="return confirm('Yakin ingin menghapus pengajuan ini?')">
+                                    onsubmit="return confirm('Yakin ingin menghapus permohonan ini?')">
 
                                     @csrf
                                     @method('DELETE')
@@ -381,9 +500,9 @@
                     @empty
 
                         <tr>
-                            <td colspan="6" class="text-center empty-data">
+                            <td colspan="7" class="text-center empty-data">
                                 <i class="bi bi-inbox"></i>
-                                <h6 class="fw-bold text-secondary">Belum Ada Pengajuan</h6>
+                                <h6 class="fw-bold text-secondary">Belum Ada Permohonan</h6>
                                 <small>Belum ada masyarakat yang mengirimkan permohonan layanan.</small>
                             </td>
                         </tr>
@@ -397,9 +516,9 @@
         </div>
 
         {{-- PAGINATION --}}
-        @if($daftarPengajuan->hasPages())
+        @if($daftarPermohonan->hasPages())
             <div class="p-3 border-top">
-                {{ $daftarPengajuan->links() }}
+                {{ $daftarPermohonan->links() }}
             </div>
         @endif
 
@@ -408,8 +527,8 @@
 </div>
 
 
-{{-- MODAL PROSES PENGAJUAN --}}
-@foreach($daftarPengajuan as $item)
+{{-- MODAL PROSES PERMOHONAN --}}
+@foreach($daftarPermohonan as $item)
 
     <div
         class="modal fade"
@@ -423,7 +542,7 @@
             <div class="modal-content">
 
                 <form
-                    action="{{ route('admin.pengajuan.status', $item->id) }}"
+                    action="{{ route('admin.permohonan.status', $item->id) }}"
                     method="POST">
 
                     @csrf
@@ -433,7 +552,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title fw-bold" id="statusModalLabel{{ $item->id }}">
                             <i class="bi bi-clipboard-check me-2"></i>
-                            Proses Pengajuan
+                            Proses Permohonan
                         </h5>
 
                         <button
@@ -446,11 +565,14 @@
                     {{-- BODY MODAL --}}
                     <div class="modal-body">
 
-                        {{-- INFORMASI PEMOHON --}}
                         <div class="info-pemohon mb-4">
 
-                            <small class="d-block mb-1">Nama Pemohon</small>
+                            <small class="d-block mb-1">Nomor Permohonan</small>
+                            <strong>{{ $item->nomor_permohonan ?? '-' }}</strong>
 
+                            <hr class="my-2">
+
+                            <small class="d-block mb-1">Nama Pemohon</small>
                             <strong>
                                 <i class="bi bi-person-circle me-1"></i>
                                 {{ $item->masyarakat->nama ?? 'Masyarakat' }}
@@ -459,7 +581,6 @@
                             <hr class="my-2">
 
                             <small class="d-block mb-1">Email</small>
-
                             <span class="text-secondary">
                                 {{ $item->masyarakat->email ?? '-' }}
                             </span>
@@ -467,10 +588,39 @@
                             <hr class="my-2">
 
                             <small class="d-block mb-1">Jenis Layanan</small>
-
                             <strong>
-                                {{ $item->jenis_layanan ?? $item->layanan->judul ?? $item->layanan->nama_layanan ?? 'Permohonan Layanan' }}
+                                {{ $item->layanan->judul ?? 'Layanan tidak tersedia' }}
                             </strong>
+
+                            <hr class="my-2">
+
+                            <small class="d-block mb-1">Keterangan Masyarakat</small>
+                            <span class="text-secondary">
+                                {{ $item->keterangan ?? 'Tidak ada keterangan.' }}
+                            </span>
+
+                            <hr class="my-2">
+
+                            <small class="d-block mb-2">Persyaratan yang Harus Dibawa</small>
+
+                            @if($item->layanan && $item->layanan->persyaratan->count())
+                                <ul class="persyaratan-list">
+                                    @foreach($item->layanan->persyaratan as $persyaratan)
+                                        <li>
+                                            {{ $persyaratan->nama_persyaratan ?? $persyaratan->judul ?? '-' }}
+                                            @if($persyaratan->keterangan)
+                                                <small class="text-muted">
+                                                    — {{ $persyaratan->keterangan }}
+                                                </small>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                <span class="text-muted">
+                                    Belum ada persyaratan yang ditambahkan untuk layanan ini.
+                                </span>
+                            @endif
 
                         </div>
 
@@ -478,19 +628,19 @@
                         <div class="mb-3">
 
                             <label class="form-label fw-bold">
-                                Status Pengajuan
+                                Status Permohonan
                             </label>
 
                             <select name="status" class="form-select" required>
 
-                                <option value="pending"
-                                    {{ $item->status == 'pending' ? 'selected' : '' }}>
-                                    Pending
+                                <option value="diajukan"
+                                    {{ $item->status == 'diajukan' ? 'selected' : '' }}>
+                                    Diajukan
                                 </option>
 
-                                <option value="disetujui"
-                                    {{ $item->status == 'disetujui' ? 'selected' : '' }}>
-                                    Disetujui
+                                <option value="diproses"
+                                    {{ $item->status == 'diproses' ? 'selected' : '' }}>
+                                    Diproses
                                 </option>
 
                                 <option value="selesai"

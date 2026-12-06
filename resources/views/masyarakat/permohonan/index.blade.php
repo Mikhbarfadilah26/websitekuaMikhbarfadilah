@@ -1,7 +1,7 @@
 
 @extends('layouts.appmasyarakat')
 
-@section('title', 'Pengajuan Layanan')
+@section('title', 'Permohonan Layanan')
 
 @section('content')
 
@@ -85,7 +85,7 @@
 .pmh-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 750px;
+    min-width: 820px;
 }
 
 .pmh-table th {
@@ -105,7 +105,7 @@
     border-bottom: 1px solid #edf0f5;
     font-size: 12px;
     color: #475569;
-    vertical-align: middle;
+    vertical-align: top;
 }
 
 .pmh-table tr:last-child td {
@@ -158,6 +158,59 @@
 .status-default {
     background: #f1f5f9;
     color: #64748b;
+}
+
+/* Tombol Persyaratan */
+.btn-syarat-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #1677ee;
+    background: #eef5ff;
+    border: 1px solid #d5e6ff;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.btn-syarat-toggle:hover {
+    background: #dcebff;
+}
+
+.syarat-box {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-left: 3px solid #1677ee;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+}
+
+.syarat-box ul {
+    margin: 4px 0 0;
+    padding-left: 16px;
+}
+
+.syarat-box li {
+    margin-bottom: 3px;
+}
+
+/* Informasi Antar Berkas */
+.info-antar-berkas {
+    margin-top: 7px;
+    padding: 6px 9px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    color: #92400e;
+    font-size: 11px;
+    line-height: 1.4;
+    max-width: 240px;
 }
 
 .pmh-action {
@@ -233,12 +286,13 @@
 
 <div class="pmh-page">
 
+    {{-- JUDUL HALAMAN --}}
     <div class="pmh-heading">
 
         <div>
             <h4>
                 <i class="bi bi-file-earmark-text text-primary"></i>
-                Pengajuan Layanan
+                Permohonan Layanan
             </h4>
 
             <p>
@@ -246,16 +300,17 @@
             </p>
         </div>
 
-        <a href="{{ route('masyarakat.pengajuan.create') }}"
+        <a href="{{ route('masyarakat.permohonan.create') }}"
            class="pmh-btn-primary">
 
             <i class="bi bi-plus-lg"></i>
-            Buat Pengajuan
+            Buat Permohonan
 
         </a>
 
     </div>
 
+    {{-- PESAN SUKSES UPDATE DAN HAPUS --}}
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show small">
 
@@ -270,6 +325,7 @@
         </div>
     @endif
 
+    {{-- PESAN ERROR --}}
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show small">
 
@@ -284,17 +340,18 @@
         </div>
     @endif
 
+    {{-- DAFTAR PERMOHONAN --}}
     <div class="pmh-card">
 
         <div class="pmh-card-header">
 
             <h5>
                 <i class="bi bi-list-check text-primary me-2"></i>
-                Daftar Pengajuan Aktif
+                Daftar Permohonan Aktif
             </h5>
 
             <span class="text-secondary small">
-                {{ $permohonan->total() }} pengajuan
+                {{ $permohonan->total() }} permohonan
             </span>
 
         </div>
@@ -309,9 +366,9 @@
                         <tr>
                             <th>No.</th>
                             <th>Nomor Permohonan</th>
-                            <th>Jenis Layanan</th>
+                            <th>Jenis Layanan & Persyaratan</th>
                             <th>Tanggal</th>
-                            <th>Status</th>
+                            <th>Status & Informasi</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -333,6 +390,8 @@
                                     'selesai',
                                     'ditolak'
                                 ]) ? 'status-' . $status : 'status-default';
+
+                                $daftarSyarat = $item->layanan->persyaratan ?? collect();
                             @endphp
 
                             <tr>
@@ -348,7 +407,54 @@
                                 </td>
 
                                 <td>
-                                    {{ $item->layanan->judul ?? 'Layanan tidak tersedia' }}
+
+                                    <div class="fw-semibold text-dark">
+                                        {{ $item->layanan->judul ?? 'Layanan tidak tersedia' }}
+                                    </div>
+
+                                    <button type="button"
+                                            class="btn-syarat-toggle"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#syarat-{{ $item->id }}"
+                                            aria-expanded="false"
+                                            aria-controls="syarat-{{ $item->id }}">
+
+                                        <i class="bi bi-card-checklist"></i>
+                                        Lihat Persyaratan
+                                        <i class="bi bi-chevron-down ms-1"></i>
+
+                                    </button>
+
+                                    <div class="collapse" id="syarat-{{ $item->id }}">
+
+                                        <div class="syarat-box">
+
+                                            <strong class="d-block mb-1 text-primary">
+                                                Dokumen yang harus disiapkan:
+                                            </strong>
+
+                                            @if($daftarSyarat->count())
+
+                                                <ul>
+                                                    @foreach($daftarSyarat as $syarat)
+                                                        <li>
+                                                            {{ $syarat->nama_persyaratan ?? $syarat->judul ?? $syarat->keterangan ?? '-' }}
+                                                        </li>
+                                                    @endforeach
+                                                </ul>
+
+                                            @else
+
+                                                <span class="text-muted fst-italic">
+                                                    Belum ada rincian persyaratan untuk layanan ini.
+                                                </span>
+
+                                            @endif
+
+                                        </div>
+
+                                    </div>
+
                                 </td>
 
                                 <td>
@@ -359,9 +465,25 @@
                                 </td>
 
                                 <td>
+
                                     <span class="pmh-status {{ $statusClass }}">
                                         {{ ucfirst($status ?: 'Belum ada status') }}
                                     </span>
+
+                                    @if(!in_array($status, ['selesai', 'ditolak']))
+
+                                        <div class="info-antar-berkas">
+
+                                            <i class="bi bi-info-circle-fill me-1 text-warning"></i>
+
+                                            Silakan antar berkas persyaratan fisik ke kantor
+                                            <strong>KUA Karang Baru</strong>
+                                            untuk proses verifikasi.
+
+                                        </div>
+
+                                    @endif
+
                                 </td>
 
                                 <td>
@@ -370,24 +492,24 @@
 
                                         @if($item->status === 'diajukan')
 
-                                            <a href="{{ route('masyarakat.pengajuan.edit', $item->id) }}"
+                                            <a href="{{ route('masyarakat.permohonan.edit', $item->id) }}"
                                                class="pmh-edit"
-                                               title="Edit Pengajuan">
+                                               title="Edit Permohonan">
 
                                                 <i class="bi bi-pencil-square"></i>
 
                                             </a>
 
-                                            <form action="{{ route('masyarakat.pengajuan.destroy', $item->id) }}"
+                                            <form action="{{ route('masyarakat.permohonan.destroy', $item->id) }}"
                                                   method="POST"
-                                                  onsubmit="return confirm('Yakin ingin membatalkan pengajuan ini?')">
+                                                  onsubmit="return confirm('Yakin ingin membatalkan permohonan ini?')">
 
                                                 @csrf
                                                 @method('DELETE')
 
                                                 <button type="submit"
                                                         class="pmh-delete"
-                                                        title="Batalkan Pengajuan">
+                                                        title="Batalkan Permohonan">
 
                                                     <i class="bi bi-trash"></i>
 
@@ -434,17 +556,17 @@
 
                 <i class="bi bi-folder2-open"></i>
 
-                <h6>Belum Ada Pengajuan</h6>
+                <h6>Belum Ada Permohonan</h6>
 
                 <p>
-                    Anda belum memiliki pengajuan layanan aktif.
+                    Anda belum memiliki permohonan layanan aktif.
                 </p>
 
-                <a href="{{ route('masyarakat.pengajuan.create') }}"
+                <a href="{{ route('masyarakat.permohonan.create') }}"
                    class="pmh-btn-primary">
 
                     <i class="bi bi-plus-lg"></i>
-                    Buat Pengajuan Sekarang
+                    Buat Permohonan Sekarang
 
                 </a>
 
@@ -457,3 +579,57 @@
 </div>
 
 @endsection
+
+{{-- POPUP BERHASIL MEMBUAT PERMOHONAN --}}
+@if(session('success_permohonan'))
+
+    @push('scripts')
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Permohonan Berhasil Dibuat!',
+                    html: `
+                        <p>Anda berhasil membuat permohonan layanan.</p>
+
+                        <div style="
+                            background:#fff8e7;
+                            border:1px solid #f5d58a;
+                            border-radius:8px;
+                            padding:12px;
+                            margin-top:12px;
+                            text-align:left;
+                            color:#79520b;
+                            font-size:14px;
+                        ">
+                            <i class="bi bi-info-circle-fill"></i>
+                            <strong>Informasi Penting</strong>
+                            <br><br>
+                            Silakan antar berkas persyaratan ke Kantor
+                            <strong>KUA Karang Baru</strong>
+                            dalam jangka waktu <strong>3 hari</strong>.
+                        </div>
+
+                        <p style="
+                            margin-top:12px;
+                            font-size:13px;
+                            color:#64748b;
+                        ">
+                            Nomor permohonan:
+                            <strong>{{ session('success_permohonan') }}</strong>
+                        </p>
+                    `,
+                    confirmButtonText: 'Mengerti',
+                    confirmButtonColor: '#198754',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false
+                });
+
+            });
+        </script>
+    @endpush
+
+@endif

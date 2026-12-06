@@ -1,3 +1,4 @@
+
 @extends('layouts.apppetugas')
 
 @section('title', 'Dashboard Petugas')
@@ -8,9 +9,7 @@
 
 <div class="container-fluid px-4 py-4 kua-dashboard">
 
-    {{-- =====================================================
-         HEADER DASHBOARD PETUGAS (NAVY THEME)
-    ====================================================== --}}
+    {{-- HEADER DASHBOARD --}}
     <section class="dashboard-welcome shadow-sm mb-4">
         <div class="welcome-left">
             <div class="welcome-admin-photo">
@@ -20,15 +19,11 @@
             </div>
 
             <div class="welcome-information">
-                <div class="welcome-greeting">
-                    PANEL PETUGAS KUA
-                </div>
-                <h3>
-                    Selamat Datang, {{ $namaPetugas }}
-                </h3>
+                <div class="welcome-greeting">PANEL PETUGAS KUA</div>
+                <h3>Selamat Datang, {{ $namaPetugas }}</h3>
                 <p>
-                    Kelola data pelayanan, berita, dan verifikasi permohonan masyarakat 
-                    Kecamatan Karang Baru melalui panel ini.
+                    Kelola data pelayanan, berita, dan verifikasi permohonan
+                    masyarakat Kecamatan Karang Baru melalui panel ini.
                 </p>
                 <div class="welcome-date">
                     <i class="bi bi-calendar3 me-1"></i>
@@ -43,15 +38,15 @@
     </section>
 
 
-    {{-- =====================================================
-         STATISTIK RINGKASAN DATA
-    ====================================================== --}}
+    {{-- STATISTIK --}}
     <section class="dashboard-section mb-4">
         <div class="dashboard-section-heading d-flex justify-content-between align-items-center mb-3">
             <div>
                 <span class="section-eyebrow">RINGKASAN DATA</span>
                 <h5 class="fw-bold mb-0 text-dark">Statistik Sistem</h5>
-                <p class="text-muted small mb-0">Informasi rekapitulasi data aktif dalam sistem.</p>
+                <p class="text-muted small mb-0">
+                    Informasi rekapitulasi data aktif dalam sistem.
+                </p>
             </div>
             <div class="section-heading-icon">
                 <i class="bi bi-bar-chart-line-fill"></i>
@@ -59,6 +54,7 @@
         </div>
 
         <div class="row g-3">
+
             {{-- BERITA --}}
             <div class="col-xl-3 col-md-6 col-sm-6">
                 <div class="stat-card shadow-sm">
@@ -72,14 +68,16 @@
                 </div>
             </div>
 
-            {{-- KOMENTAR BERITA --}}
+            {{-- KOMENTAR --}}
             <div class="col-xl-3 col-md-6 col-sm-6">
                 <div class="stat-card shadow-sm">
                     <div class="stat-top">
                         <div class="stat-icon"><i class="bi bi-chat-left-text-fill"></i></div>
                         <span class="stat-category">Umpan Balik</span>
                     </div>
-                    <div class="stat-number text-warning">{{ number_format($totalKomentar) }}</div>
+                    <div class="stat-number text-warning">
+                        {{ number_format($totalKomentar) }}
+                    </div>
                     <div class="stat-title">Komentar Belum Dibalas</div>
                     <div class="stat-description">Perlu tanggapan petugas</div>
                 </div>
@@ -92,21 +90,27 @@
                         <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
                         <span class="stat-category">Pengguna</span>
                     </div>
-                    <div class="stat-number">{{ number_format($totalMasyarakat) }}</div>
+                    <div class="stat-number">
+                        {{ number_format($totalMasyarakat) }}
+                    </div>
                     <div class="stat-title">Total Masyarakat</div>
                     <div class="stat-description">Akun terdaftar</div>
                 </div>
             </div>
 
-            {{-- PENGAJUAN --}}
+            {{-- PERMOHONAN --}}
             <div class="col-xl-3 col-md-6 col-sm-6">
                 <div class="stat-card shadow-sm">
                     <div class="stat-top">
-                        <div class="stat-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+                        <div class="stat-icon">
+                            <i class="bi bi-file-earmark-text-fill"></i>
+                        </div>
                         <span class="stat-category">Layanan</span>
                     </div>
-                    <div class="stat-number text-success">{{ number_format($totalPengajuan) }}</div>
-                    <div class="stat-title">Kelola Pengajuan</div>
+                    <div class="stat-number text-success">
+                        {{ number_format($totalPermohonan) }}
+                    </div>
+                    <div class="stat-title">Total Permohonan</div>
                     <div class="stat-description">Permohonan layanan masuk</div>
                 </div>
             </div>
@@ -131,124 +135,195 @@
                         <div class="stat-icon"><i class="bi bi-card-checklist"></i></div>
                         <span class="stat-category">Dokumen</span>
                     </div>
-                    <div class="stat-number">{{ number_format($totalPersyaratan) }}</div>
+                    <div class="stat-number">
+                        {{ number_format($totalPersyaratan) }}
+                    </div>
                     <div class="stat-title">Total Persyaratan</div>
                     <div class="stat-description">Syarat berkas layanan</div>
                 </div>
             </div>
 
-            {{-- PERTANYAAN / SARAN BARU --}}
+            {{-- SARAN / PERTANYAAN --}}
             <div class="col-xl-3 col-md-6 col-sm-6">
                 <div class="stat-card shadow-sm">
                     <div class="stat-top">
                         <div class="stat-icon"><i class="bi bi-chat-dots-fill"></i></div>
                         <span class="stat-category">Aspirasi</span>
                     </div>
-                    <div class="stat-number text-danger">{{ number_format($totalPertanyaan) }}</div>
+                    <div class="stat-number text-danger">
+                        {{ number_format($totalPertanyaan) }}
+                    </div>
                     <div class="stat-title">Pertanyaan Baru</div>
                     <div class="stat-description">Belum dibalas</div>
                 </div>
             </div>
+
         </div>
     </section>
 
 
-    {{-- =====================================================
-         MODUL / MENU UTAMA PETUGAS
-    ====================================================== --}}
+    {{-- MODUL PETUGAS --}}
     <section class="dashboard-section mb-4">
+
         <div class="dashboard-section-heading d-flex justify-content-between align-items-center mb-3">
             <div>
                 <span class="section-eyebrow">NAVIGASI CEPAT</span>
                 <h5 class="fw-bold mb-0 text-dark">Modul Petugas</h5>
-                <p class="text-muted small mb-0">Akses cepat menu pengelolaan operasional.</p>
+                <p class="text-muted small mb-0">
+                    Akses cepat menu pengelolaan operasional.
+                </p>
             </div>
+
             <div class="section-heading-icon">
                 <i class="bi bi-window-stack"></i>
             </div>
         </div>
 
         <div class="row g-3">
+
+            {{-- BERITA --}}
             <div class="col-xl-4 col-md-6">
-                <a href="{{ route('petugas.berita.index') }}" class="module-card shadow-sm">
-                    <div class="module-icon"><i class="bi bi-newspaper"></i></div>
+                <a href="{{ route('petugas.berita.index') }}"
+                   class="module-card shadow-sm">
+
+                    <div class="module-icon">
+                        <i class="bi bi-newspaper"></i>
+                    </div>
+
                     <div class="module-content">
                         <h6>Kelola Berita</h6>
                         <p>Publikasikan informasi dan kegiatan terbaru KUA.</p>
                         <span class="module-count">{{ $totalBerita }} Berita</span>
                     </div>
-                    <div class="module-arrow"><i class="bi bi-arrow-up-right"></i></div>
+
+                    <div class="module-arrow">
+                        <i class="bi bi-arrow-up-right"></i>
+                    </div>
                 </a>
             </div>
 
+            {{-- KOMENTAR --}}
             <div class="col-xl-4 col-md-6">
-                <a href="{{ route('petugas.komentar.index') }}" class="module-card shadow-sm">
-                    <div class="module-icon"><i class="bi bi-chat-left-text-fill"></i></div>
+                <a href="{{ route('petugas.komentar.index') }}"
+                   class="module-card shadow-sm">
+
+                    <div class="module-icon">
+                        <i class="bi bi-chat-left-text-fill"></i>
+                    </div>
+
                     <div class="module-content">
                         <h6>Komentar Berita</h6>
                         <p>Tanggapi diskusi atau pertanyaan berita dari masyarakat.</p>
-                        <span class="module-count text-danger">{{ $totalKomentar }} Belum dibalas</span>
+                        <span class="module-count text-danger">
+                            {{ $totalKomentar }} Belum dibalas
+                        </span>
                     </div>
-                    <div class="module-arrow"><i class="bi bi-arrow-up-right"></i></div>
+
+                    <div class="module-arrow">
+                        <i class="bi bi-arrow-up-right"></i>
+                    </div>
                 </a>
             </div>
 
+            {{-- MASYARAKAT --}}
             <div class="col-xl-4 col-md-6">
-                <a href="{{ route('petugas.masyarakat.index') }}" class="module-card shadow-sm">
-                    <div class="module-icon"><i class="bi bi-people-fill"></i></div>
+                <a href="{{ route('petugas.masyarakat.index') }}"
+                   class="module-card shadow-sm">
+
+                    <div class="module-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
                     <div class="module-content">
                         <h6>Kelola Masyarakat</h6>
                         <p>Kelola data akun serta verifikasi masyarakat.</p>
-                        <span class="module-count">{{ $totalMasyarakat }} Pengguna</span>
+                        <span class="module-count">
+                            {{ $totalMasyarakat }} Pengguna
+                        </span>
                     </div>
-                    <div class="module-arrow"><i class="bi bi-arrow-up-right"></i></div>
+
+                    <div class="module-arrow">
+                        <i class="bi bi-arrow-up-right"></i>
+                    </div>
                 </a>
             </div>
 
+            {{-- PERMOHONAN --}}
             <div class="col-xl-4 col-md-6">
-                <a href="{{ route('petugas.pengajuan.index') }}" class="module-card shadow-sm">
-                    <div class="module-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+                <a href="{{ route('petugas.permohonan.index') }}"
+                   class="module-card shadow-sm">
+
+                    <div class="module-icon">
+                        <i class="bi bi-file-earmark-text-fill"></i>
+                    </div>
+
                     <div class="module-content">
-                        <h6>Kelola Pengajuan</h6>
-                        <p>Verifikasi status permohonan layanan nikah & lainnya.</p>
-                        <span class="module-count text-success">{{ $totalPengajuan }} Pengajuan</span>
+                        <h6>Kelola Permohonan</h6>
+                        <p>Periksa, verifikasi, dan kelola permohonan layanan masyarakat.</p>
+                        <span class="module-count text-success">
+                            {{ $totalPermohonan }} Permohonan
+                        </span>
                     </div>
-                    <div class="module-arrow"><i class="bi bi-arrow-up-right"></i></div>
+
+                    <div class="module-arrow">
+                        <i class="bi bi-arrow-up-right"></i>
+                    </div>
                 </a>
             </div>
 
+            {{-- LAYANAN --}}
             <div class="col-xl-4 col-md-6">
-                <a href="{{ route('petugas.layanan.index') }}" class="module-card shadow-sm">
-                    <div class="module-icon"><i class="bi bi-grid-fill"></i></div>
+                <a href="{{ route('petugas.layanan.index') }}"
+                   class="module-card shadow-sm">
+
+                    <div class="module-icon">
+                        <i class="bi bi-grid-fill"></i>
+                    </div>
+
                     <div class="module-content">
                         <h6>Kelola Layanan</h6>
                         <p>Atur daftar dan deskripsi layanan KUA.</p>
-                        <span class="module-count">{{ $totalLayanan }} Layanan</span>
+                        <span class="module-count">
+                            {{ $totalLayanan }} Layanan
+                        </span>
                     </div>
-                    <div class="module-arrow"><i class="bi bi-arrow-up-right"></i></div>
+
+                    <div class="module-arrow">
+                        <i class="bi bi-arrow-up-right"></i>
+                    </div>
                 </a>
             </div>
 
+            {{-- PERSYARATAN --}}
             <div class="col-xl-4 col-md-6">
-                <a href="{{ route('petugas.persyaratan.index') }}" class="module-card shadow-sm">
-                    <div class="module-icon"><i class="bi bi-card-checklist"></i></div>
+                <a href="{{ route('petugas.persyaratan.index') }}"
+                   class="module-card shadow-sm">
+
+                    <div class="module-icon">
+                        <i class="bi bi-card-checklist"></i>
+                    </div>
+
                     <div class="module-content">
                         <h6>Kelola Persyaratan</h6>
                         <p>Tentukan berkas syarat untuk setiap layanan.</p>
-                        <span class="module-count">{{ $totalPersyaratan }} Persyaratan</span>
+                        <span class="module-count">
+                            {{ $totalPersyaratan }} Persyaratan
+                        </span>
                     </div>
-                    <div class="module-arrow"><i class="bi bi-arrow-up-right"></i></div>
+
+                    <div class="module-arrow">
+                        <i class="bi bi-arrow-up-right"></i>
+                    </div>
                 </a>
             </div>
+
         </div>
     </section>
 
 </div>
 
 
-{{-- =====================================================
-     STYLE NAVY DASHBOARD
-====================================================== --}}
+{{-- STYLE DASHBOARD --}}
 <style>
     :root {
         --navy-dark: #0f172a;
@@ -289,8 +364,8 @@
         min-width: 85px;
         padding: 3px;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.2);
-        border: 2px solid rgba(255, 255, 255, 0.6);
+        background: rgba(255,255,255,.2);
+        border: 2px solid rgba(255,255,255,.6);
     }
 
     .welcome-admin-photo img {
@@ -318,7 +393,7 @@
     .dashboard-welcome p {
         margin: 0;
         font-size: 13px;
-        opacity: 0.9;
+        opacity: .9;
     }
 
     .welcome-date {
@@ -327,7 +402,7 @@
         margin-top: 12px;
         padding: 6px 12px;
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.15);
+        background: rgba(255,255,255,.15);
         font-size: 11px;
     }
 
@@ -335,7 +410,7 @@
         position: absolute;
         right: 30px;
         font-size: 110px;
-        color: rgba(255, 255, 255, 0.08);
+        color: rgba(255,255,255,.08);
         z-index: 1;
     }
 
@@ -366,12 +441,12 @@
         background: #fff;
         border: 1px solid var(--navy-border);
         border-radius: 14px;
-        transition: 0.2s ease;
+        transition: .2s ease;
     }
 
     .stat-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 8px 20px rgba(30, 58, 138, 0.08);
+        box-shadow: 0 8px 20px rgba(30,58,138,.08);
         border-color: #93c5fd;
     }
 
@@ -433,12 +508,12 @@
         border-radius: 14px;
         background: #fff;
         text-decoration: none;
-        transition: 0.2s ease;
+        transition: .2s ease;
     }
 
     .module-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 10px 22px rgba(30, 58, 138, 0.09);
+        box-shadow: 0 10px 22px rgba(30,58,138,.09);
         border-color: #93c5fd;
     }
 
@@ -487,12 +562,43 @@
     .module-arrow {
         color: #94a3b8;
         font-size: 14px;
-        transition: 0.2s;
+        transition: .2s;
     }
 
     .module-card:hover .module-arrow {
         color: var(--navy-primary);
-        transform: translate(2px, -2px);
+        transform: translate(2px,-2px);
+    }
+
+    @media(max-width: 576px) {
+        .dashboard-welcome {
+            padding: 20px;
+        }
+
+        .welcome-left {
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .welcome-admin-photo {
+            width: 60px;
+            height: 60px;
+            min-width: 60px;
+        }
+
+        .dashboard-welcome h3 {
+            font-size: 17px;
+        }
+
+        .dashboard-welcome p {
+            font-size: 11px;
+        }
+
+        .welcome-decoration {
+            right: 10px;
+            font-size: 65px;
+        }
     }
 </style>
+
 @endsection

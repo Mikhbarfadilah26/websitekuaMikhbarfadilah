@@ -7,7 +7,7 @@
 
     <title>@yield('title', 'Dashboard Masyarakat')</title>
 
-    <link rel="icon" type="image/png" href="{{ asset('foto/masyarakat/tamu.png') }}?v=3">
+    <link rel="icon" type="image/png" href="{{ asset('foto/masyarakat/rakyat.png') }}?v=3">
 
     {{-- Bootstrap --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">

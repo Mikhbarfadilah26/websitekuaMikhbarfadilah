@@ -28,7 +28,7 @@
             </h3>
 
             <p class="laporan-subtitle">
-                Pilih jenis rekapitulasi data yang ingin Anda cetak secara resmi sebagai arsip dokumen fisik kantor.
+                Pantau rekapitulasi data secara langsung berdasarkan kategori dan rentang waktu tanpa harus berpindah halaman.
             </p>
 
             <div class="d-flex align-items-center gap-3 flex-wrap mt-3">
@@ -48,14 +48,123 @@
 
 
     {{-- =====================================================
-         FORM PILIH LAPORAN YANG MAU DICETAK
+         SECTION 1: PRATINJAU & TABEL DATA INTERAKTIF (BARU)
+    ====================================================== --}}
+    <div class="card border-0 shadow-sm rounded-4 mb-4 p-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+            <div>
+                <h5 class="fw-bold text-success mb-1">
+                    <i class="bi bi-table me-2"></i> Pratinjau & Lihat Data Rinci Langsung
+                </h5>
+                <p class="text-muted small mb-0">Pilih kategori dan rentang waktu untuk melihat tabel data secara instan di bawah.</p>
+            </div>
+        </div>
+
+        <!-- Form Filter Interaktif Langsung Tampil Data -->
+        <form action="{{ route('admin.laporan.index') }}" method="GET" class="row g-3 align-items-end mb-4 bg-light p-3 rounded-3 border">
+            <div class="col-md-4">
+                <label class="form-label fw-bold small text-muted">Pilih Kategori Data</label>
+                <select name="kategori" class="form-select select2-custom">
+                    <option value="berita" {{ $kategori == 'berita' ? 'selected' : '' }}>Statistik Berita & Syiar</option>
+                    <option value="layanan" {{ $kategori == 'layanan' ? 'selected' : '' }}>Data Jenis Layanan KUA</option>
+                    <option value="pengajuan" {{ $kategori == 'pengajuan' ? 'selected' : '' }}>Pengajuan Permohonan Warga</option>
+                    <option value="saran" {{ $kategori == 'saran' ? 'selected' : '' }}>Saran & Konsultasi Masyarakat</option>
+                    <option value="komentar" {{ $kategori == 'komentar' ? 'selected' : '' }}>Komentar Berita</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-bold small text-muted">Pilih Periode Waktu</label>
+                <select name="periode" class="form-select select2-custom">
+                    <option value="hari_ini" {{ $periode == 'hari_ini' ? 'selected' : '' }}>Hari Ini</option>
+                    <option value="minggu_ini" {{ $periode == 'minggu_ini' ? 'selected' : '' }}>Minggu Ini</option>
+                    <option value="bulan_ini" {{ $periode == 'bulan_ini' ? 'selected' : '' }}>Bulan Ini</option>
+                    <option value="tahun_ini" {{ $periode == 'tahun_ini' ? 'selected' : '' }}>Tahun Ini</option>
+                    <option value="semua" {{ $periode == 'semua' ? 'selected' : '' }}>Semua Waktu (Keseluruhan)</option>
+                </select>
+            </div>
+
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-success w-100 fw-bold shadow-sm d-inline-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-search"></i> Tampilkan Data
+                </button>
+            </div>
+        </form>
+
+        <!-- Tabel Hasil Data Interaktif -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle border">
+                <thead class="table-success text-dark">
+                    <tr>
+                        <th width="5%" class="text-center">No</th>
+                        @if($kategori == 'berita')
+                            <th>Judul Berita</th>
+                            <th>Penulis</th>
+                            <th>Tanggal Dibuat</th>
+                        @elseif($kategori == 'layanan')
+                            <th>Nama Layanan</th>
+                            <th>Deskripsi Singkat</th>
+                            <th>Tanggal Ditambahkan</th>
+                        @elseif($kategori == 'pengajuan')
+                            <th>Nama Pemohon / Layanan</th>
+                            <th>Status Pengajuan</th>
+                            <th>Tanggal Pengajuan</th>
+                        @elseif($kategori == 'saran' || $kategori == 'komentar')
+                            <th>Nama Pengirim</th>
+                            <th>Isi Pesan / Komentar</th>
+                            <th>Tanggal</th>
+                        @endif
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($dataDetail as $index => $item)
+                        <tr>
+                            <td class="text-center">{{ $index + 1 }}</td>
+                            @if($kategori == 'berita')
+                                <td class="fw-bold">{{ $item->judul ?? '-' }}</td>
+                                <td>{{ $item->user->name ?? 'Admin' }}</td>
+                                <td>{{ $item->created_at ? $item->created_at->format('d M Y H:i') : '-' }}</td>
+                            @elseif($kategori == 'layanan')
+                                <td class="fw-bold">{{ $item->nama_layanan ?? $item->nama ?? '-' }}</td>
+                                <td>{{ Str::limit($item->deskripsi ?? '-', 60) }}</td>
+                                <td>{{ $item->created_at ? $item->created_at->format('d M Y') : '-' }}</td>
+                            @elseif($kategori == 'pengajuan')
+                                <td class="fw-bold">{{ $item->nama_lengkap ?? $item->nama ?? 'Warga' }} <br><small class="text-muted">{{ $item->layanan->nama_layanan ?? '' }}</small></td>
+                                <td>
+                                    <span class="badge bg-{{ $item->status == 'pending' ? 'warning' : 'success' }}">
+                                        {{ ucfirst($item->status ?? 'pending') }}
+                                    </span>
+                                </td>
+                                <td>{{ $item->created_at ? $item->created_at->format('d M Y H:i') : '-' }}</td>
+                            @elseif($kategori == 'saran' || $kategori == 'komentar')
+                                <td class="fw-bold">{{ $item->nama ?? 'Anonim' }}</td>
+                                <td>{{ Str::limit($item->pesan ?? $item->komentar ?? '-', 80) }}</td>
+                                <td>{{ $item->created_at ? $item->created_at->format('d M Y H:i') : '-' }}</td>
+                            @endif
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                Tidak ada data yang ditemukan untuk periode dan kategori ini.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    {{-- =====================================================
+         SECTION 2: PENGATURAN CETAK DOKUMEN RESMI (PDF)
     ====================================================== --}}
     <div class="card border-0 shadow-sm rounded-4 mb-4 p-4 bg-white">
         <form action="{{ route('admin.laporan.cetak') }}" method="GET" target="_blank">
             <h5 class="fw-bold text-success mb-3">
-                <i class="bi bi-printer-fill me-2"></i> Pengaturan Cetak Dokumen Resmi
+                <i class="bi bi-printer-fill me-2"></i> Cetak Dokumen Rekapitulasi Resmi (Arsip Fisik)
             </h5>
-            <p class="text-muted small mb-3">Pilih komponen data yang ingin disertakan di dalam lembar rekapitulasi:</p>
+            <p class="text-muted small mb-3">Pilih komponen data yang ingin disertakan di dalam lembar cetak fisik kantor:</p>
             
             <div class="row g-3 mb-4">
                 <div class="col-md-3">
@@ -84,7 +193,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-success px-4 py-2 fw-bold shadow-sm d-inline-flex align-items-center gap-2">
+            <button type="submit" class="btn btn-outline-success px-4 py-2 fw-bold shadow-sm d-inline-flex align-items-center gap-2">
                 <i class="bi bi-file-earmark-pdf-fill"></i> Buka Pratinjau & Cetak Dokumen Resmi
             </button>
         </form>
@@ -92,13 +201,13 @@
 
 
     {{-- =====================================================
-         RINGKASAN STATISTIK BERITA & PUBLIKASI
+         RINGKASAN STATISTIK KESELURUHAN (KARTU ATAS)
     ====================================================== --}}
     <div class="section-heading mb-3">
         <div>
             <span class="section-eyebrow">PUBLIKASI & SYIAR INFORMASI</span>
             <h5>Statistik Berita & Informasi</h5>
-            <p>Rekapitulasi warta dan kegiatan keagamaan yang telah dipublikasikan.</p>
+            <p>Rekapitulasi warta dan kegiatan keagamaan secara umum.</p>
         </div>
         <div class="section-icon">
             <i class="bi bi-newspaper"></i>
@@ -143,71 +252,9 @@
         </div>
     </div>
 
-
-    {{-- =====================================================
-         RINGKASAN DATA LAYANAN & UMAT
-    ====================================================== --}}
-    <div class="section-heading mb-3">
-        <div>
-            <span class="section-eyebrow">ADMINISTRASI & PELAYANAN UMAT</span>
-            <h5>Ringkasan Layanan & Interaksi</h5>
-            <p>Data kuantitatif permohonan layanan, konsultasi, dan pengaduan masyarakat.</p>
-        </div>
-        <div class="section-icon">
-            <i class="bi bi-database-check"></i>
-        </div>
-    </div>
-
-    <div class="row g-3 mb-4">
-        <div class="col-xl-3 col-md-6">
-            <div class="mini-stat-card">
-                <div class="mini-stat-icon"><i class="bi bi-grid-fill"></i></div>
-                <div>
-                    <span>Jenis Layanan</span>
-                    <h4>{{ number_format($totalLayanan) }}</h4>
-                    <small>Layanan KUA tersedia</small>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-            <div class="mini-stat-card">
-                <div class="mini-stat-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
-                <div>
-                    <span>Total Pengajuan</span>
-                    <h4>{{ number_format($totalPengajuan) }}</h4>
-                    <small>Permohonan nikah/layanan</small>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-            <div class="mini-stat-card">
-                <div class="mini-stat-icon"><i class="bi bi-envelope-paper-fill"></i></div>
-                <div>
-                    <span>Saran & Tanya Admin</span>
-                    <h4>{{ number_format($totalSaran) }}</h4>
-                    <small>Konsultasi masyarakat</small>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-            <div class="mini-stat-card">
-                <div class="mini-stat-icon"><i class="bi bi-chat-dots-fill"></i></div>
-                <div>
-                    <span>Komentar Warta</span>
-                    <h4>{{ number_format($totalKomentar) }}</h4>
-                    <small>Interaksi pada berita</small>
-                </div>
-            </div>
-        </div>
-    </div>
-
 </div>
 
 <style>
-    /* Styling Dasar Dashboard */
     :root {
         --laporan-dark: #204e3b;
         --laporan-green: #2e6b52;
@@ -249,11 +296,15 @@
     .statistik-number { margin-top: 10px; color: var(--laporan-dark); font-size: 26px; font-weight: 800; }
     .statistik-title { margin-top: 4px; color: var(--laporan-text); font-size: 12px; font-weight: 750; }
     .statistik-description { margin: 2px 0 0; color: var(--laporan-muted); font-size: 10px; }
-    .mini-stat-card { display: flex; align-items: center; gap: 14px; height: 100%; padding: 16px; border: 1px solid var(--laporan-border); border-radius: 14px; background: #fff; }
-    .mini-stat-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; border-radius: 12px; background: var(--laporan-soft); color: var(--laporan-green); font-size: 19px; }
-    .mini-stat-card span { color: var(--laporan-muted); font-size: 10px; font-weight: 600; }
-    .mini-stat-card h4 { margin: 2px 0; color: var(--laporan-dark); font-size: 20px; font-weight: 800; }
-    .mini-stat-card small { color: var(--laporan-muted); font-size: 9px; }
 </style>
 
 @endsection
+
+@push('scripts')
+<script>
+    // Jika Anda memakai plugin Select2 pada layout admin, aktifkan baris ini:
+    // $(document).ready(function() {
+    //     $('.select2-custom').select2();
+    // });
+</script>
+@endpush

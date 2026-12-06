@@ -1,67 +1,87 @@
-
 APLIKASIKUA/
 │
 ├── app/
-│   │
 │   ├── Http/
-│   │   │
 │   │   ├── Controllers/
-│   │   │   │
 │   │   │   ├── Landing/
 │   │   │   │   ├── ControllerLanding.php
-│   │   │   │   └── ControllerLayanan.php
+│   │   │   │   ├── ControllerLayanan.php
+│   │   │   │   └── ControllerKomentarBerita.php
 │   │   │   │
 │   │   │   ├── Auth/
 │   │   │   │   ├── ControllerAuthUser.php
+│   │   │   │   ├── ControllerAuthMasyarakat.php
 │   │   │   │   └── ControllerRegisterUser.php
 │   │   │   │
 │   │   │   ├── Dashboard/
 │   │   │   │   ├── ControllerDashboardAdmin.php
-│   │   │   │   └── ControllerDashboardMasyarakat.php
+│   │   │   │   └── ControllerDashboardmasyarakat.php
 │   │   │   │
 │   │   │   ├── Admin/
-│   │   │   │   ├── ControllerAkun.php
 │   │   │   │   ├── ControllerAdmin.php
-│   │   │   │   ├── ControllerMasyarakat.php
+│   │   │   │   ├── ControllerAkun.php
 │   │   │   │   ├── ControllerBerita.php
-│   │   │   │   ├── ControllerLayanan.php
+│   │   │   │   ├── ControllerKomentarBerita.php
 │   │   │   │   ├── ControllerLaporan.php
+│   │   │   │   ├── ControllerLayanan.php
+│   │   │   │   ├── ControllerMasyarakat.php
+│   │   │   │   ├── ControllerPermohonan.php
 │   │   │   │   ├── ControllerPersyaratan.php
 │   │   │   │   └── ControllerSaran.php
 │   │   │   │
-│   │   │   ├── Masyarakat/
-│   │   │   │   ├── ControllerProfilMasyarakat.php
-│   │   │   │   ├── ControllerBeritaMasyarakat.php
-│   │   │   │   └── ControllerPermohonan.php
+│   │   │   ├── Petugas/
+│   │   │   │   ├── ControllerBeritaPetugas.php
+│   │   │   │   ├── ControllerKomentarBeritaPetugas.php
+│   │   │   │   ├── ControllerLaporanPetugas.php
+│   │   │   │   ├── ControllerLayananPetugas.php
+│   │   │   │   ├── ControllerMasyarakat.php
+│   │   │   │   ├── ControllerMasyarakatPetugas.php
+│   │   │   │   ├── ControllerPermohonanPetugas.php
+│   │   │   │   ├── ControllerPersyaratanPetugas.php
+│   │   │   │   ├── ControllerProfilePetugas.php
+│   │   │   │   ├── ControllerSaranPetugas.php
+│   │   │   │   └── DashboardPetugasController.php
 │   │   │   │
-│   │   │   └── Saran/
-│   │   │       └── SaranController.php
+│   │   │   └── Masyarakat/
+│   │   │       ├── ControllerBeritaMasyarakat.php
+│   │   │       ├── ControllerPermohonan.php
+│   │   │       ├── ControllerProfilMasyarakat.php
+│   │   │       └── ControllerTanyaMasyarakat.php
 │   │   │
 │   │   └── Middleware/
-│   │       └── (Middleware autentikasi dan hak akses)
+│   │       ├── MiddlewareAdmin.php
+│   │       ├── MiddlewarePetugas.php
+│   │       └── MiddlewareMasyarakat.php
 │   │
 │   ├── Models/
+│   │   ├── Berita.php
+│   │   ├── KomentarBerita.php
+│   │   ├── Layanan.php
+│   │   ├── Masyarakat.php
 │   │   ├── ModelUser.php
-│   │   ├── ModelBerita.php
-│   │   ├── ModelLayanan.php
-│   │   ├── ModelPersyaratan.php
-│   │   └── ModelSaran.php
+│   │   ├── Permohonan.php
+│   │   ├── Persyaratan.php
+│   │   └── Saran.php
 │   │
 │   └── Providers/
 │
+├── bootstrap/
+│
+├── config/
+│
 ├── database/
-│   │
 │   ├── factories/
-│   │   └── (File factory)
 │   │
 │   ├── migrations/
 │   │   ├── 2026_08_30_234921_kuamigrasi.php
-│   │   ├── 2026_09_07_044040_ubah_struktur....php
-│   │   ├── 2026_09_08_035215_add_status_....php
-│   │   ├── 2026_09_14_040648_create_saran....php
-│   │   ├── 2026_09_30_105337_create_persyaratan....php
-│   │   ├── 2026_11_15_112351_add_berita....php
-│   │   ├── 2026_11_15_235026_add_foto....php
+│   │   ├── 2026_09_07_044040_ubah_struktur_layanan.php
+│   │   ├── 2026_09_08_035215_add_status_to_users_table.php
+│   │   ├── 2026_09_14_040648_create_saran_table.php
+│   │   ├── 2026_09_30_105337_create_persyaratan_table.php
+│   │   ├── 2026_11_15_112351_add_berita_id_to_saran_table.php
+│   │   ├── 2026_11_15_235026_add_foto_to_users_table.php
+│   │   ├── 2026_11_21_115007_create_komentar_berita_table.php
+│   │   ├── 2026_11_23_102249_create_masyarakat_table.php
 │   │   └── create_beritas_table.php
 │   │
 │   └── seeders/
@@ -72,106 +92,104 @@ APLIKASIKUA/
 │       └── SaranSeeder.php
 │
 ├── public/
-│   │
 │   ├── dist/
-│   │   └── (File dan folder AdminLTE)
-│   │
-│   ├── plugins/
-│   │   └── (Plugin pendukung website)
-│   │
+│   │   └── (File AdminLTE)
 │   ├── foto/
 │   │   ├── admin/
 │   │   ├── berita/
 │   │   ├── landing/
 │   │   ├── layanan/
-│   │   └── masyarakat/
-│   │
+│   │   ├── masyarakat/
+│   │   └── petugas/
+│   ├── plugins/
 │   ├── storage/
-│   │   └── (Symbolic link Laravel Storage)
-│   │
 │   ├── .htaccess
 │   ├── favicon.ico
 │   ├── index.php
 │   └── robots.txt
 │
 ├── resources/
+│   ├── perlengkapan/
+│   │   └── treediagramkua.txt
 │   │
 │   ├── views/
-│   │   │
 │   │   ├── layouts/
 │   │   │   ├── admin/
+│   │   │   │   ├── footer.blade.php
 │   │   │   │   ├── navbar.blade.php
-│   │   │   │   ├── sidebar.blade.php
-│   │   │   │   └── footer.blade.php
+│   │   │   │   └── sidebar.blade.php
 │   │   │   │
 │   │   │   ├── landing/
-│   │   │   │   ├── navbar.blade.php
-│   │   │   │   └── footer.blade.php
+│   │   │   │   ├── footer.blade.php
+│   │   │   │   └── navbar.blade.php
 │   │   │   │
 │   │   │   ├── masyarakat/
+│   │   │   │   ├── footer.blade.php
 │   │   │   │   ├── navbar.blade.php
-│   │   │   │   ├── sidebar.blade.php
-│   │   │   │   └── footer.blade.php
+│   │   │   │   └── sidebar.blade.php
+│   │   │   │
+│   │   │   ├── petugas/
+│   │   │   │   ├── footer.blade.php
+│   │   │   │   ├── navbar.blade.php
+│   │   │   │   └── sidebar.blade.php
 │   │   │   │
 │   │   │   ├── appadmin.blade.php
 │   │   │   ├── applanding.blade.php
-│   │   │   └── appmasyarakat.blade.php
+│   │   │   ├── appmasyarakat.blade.php
+│   │   │   └── apppetugas.blade.php
 │   │   │
 │   │   ├── landing/
-│   │   │   ├── home.blade.php
-│   │   │   ├── tentang.blade.php
-│   │   │   ├── sejarah.blade.php
-│   │   │   ├── visimisi.blade.php
-│   │   │   ├── struktur-organisasi.blade.php
+│   │   │   ├── layanan/
+│   │   │   │   └── show.blade.php
 │   │   │   ├── berita.blade.php
+│   │   │   ├── detail-berita.blade.php
+│   │   │   ├── form-saran.blade.php
+│   │   │   ├── index.blade.php
 │   │   │   ├── kontak.blade.php
-│   │   │   ├── persyaratan.blade.php
+│   │   │   ├── layanan.blade.php
 │   │   │   ├── pencarian.blade.php
-│   │   │   │
-│   │   │   └── layanan/
-│   │   │       └── show.blade.php
+│   │   │   ├── persyaratan.blade.php
+│   │   │   ├── sejarah.blade.php
+│   │   │   ├── struktur-organisasi.blade.php
+│   │   │   ├── tentang.blade.php
+│   │   │   └── visimisi.blade.php
 │   │   │
 │   │   ├── auth/
-│   │   │   ├── login.blade.php
-│   │   │   └── register.blade.php
+│   │   │   ├── loginuser.blade.php
+│   │   │   └── registeruser.blade.php
 │   │   │
 │   │   ├── admin/
-│   │   │   ├── dashboard/
-│   │   │   │   └── dashboard.blade.php
-│   │   │   │
-│   │   │   ├── akun/
 │   │   │   ├── admin/
-│   │   │   ├── masyarakat/
-│   │   │   │
+│   │   │   ├── akun/
 │   │   │   ├── berita/
-│   │   │   │   ├── index.blade.php
-│   │   │   │   ├── create.blade.php
-│   │   │   │   └── edit.blade.php
-│   │   │   │
-│   │   │   ├── layanan/
-│   │   │   │   ├── index.blade.php
-│   │   │   │   ├── create.blade.php
-│   │   │   │   └── edit.blade.php
-│   │   │   │
-│   │   │   ├── persyaratan/
-│   │   │   │   ├── index.blade.php
-│   │   │   │   ├── create.blade.php
-│   │   │   │   └── edit.blade.php
-│   │   │   │
+│   │   │   ├── dashboard/
+│   │   │   ├── komentar/
 │   │   │   ├── laporan/
-│   │   │   │   └── index.blade.php
-│   │   │   │
+│   │   │   ├── layanan/php 
+│   │   │   ├── masyarakat/
+│   │   │   ├── permohonan/
+│   │   │   ├── persyaratan/
 │   │   │   └── saran/
-│   │   │       ├── index.blade.php
-│   │   │       └── show.blade.php
+│   │   │
+│   │   ├── petugas/
+│   │   │   ├── berita/
+│   │   │   ├── komentar/
+│   │   │   ├── laporan/
+│   │   │   ├── layanan/
+│   │   │   ├── masyarakat/
+│   │   │   ├── permohonan/
+│   │   │   ├── persyaratan/
+│   │   │   ├── profil/
+│   │   │   ├── saran/
+│   │   │   └── dashboard.blade.php
 │   │   │
 │   │   ├── masyarakat/
-│   │   │   ├── dashboard/
-│   │   │   │   └── dashboard.blade.php
-│   │   │   │
-│   │   │   ├── profil/
 │   │   │   ├── berita/
-│   │   │   └── permohonan/
+│   │   │   ├── dashboard/
+│   │   │   ├── permohonan/
+│   │   │   ├── profil/
+│   │   │   ├── riwayat/
+│   │   │   └── tanya/
 │   │   │
 │   │   └── errors/
 │   │       ├── 403.blade.php
@@ -198,4 +216,4 @@ APLIKASIKUA/
 ├── composer.lock
 ├── package.json
 ├── package-lock.json
-└── vite.config.js
+└── vite.config.js[cite: 1, 2, 3, 4, 5, 6, 7]

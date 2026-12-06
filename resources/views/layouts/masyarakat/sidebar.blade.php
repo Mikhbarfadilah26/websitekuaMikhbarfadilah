@@ -53,14 +53,15 @@
                 </a>
             </li>
 
-            {{-- PENGAJUAN --}}
+
+            {{-- PERMOHONAN --}}
             <li class="nav-item">
-                <a href="{{ route('masyarakat.pengajuan.index') }}"
-                    class="nav-link {{ request()->routeIs('masyarakat.pengajuan.*') ? 'active' : '' }}"
-                    title="Pengajuan">
+                <a href="{{ route('masyarakat.permohonan.index') }}"
+                    class="nav-link {{ request()->routeIs('masyarakat.permohonan.*') ? 'active' : '' }}"
+                    title="Permohonan">
 
                     <i class="bi bi-file-earmark-text"></i>
-                    <span>Pengajuan</span>
+                    <span>Permohonan</span>
                 </a>
             </li>
 
@@ -75,16 +76,15 @@
                 </a>
             </li>
 
-            {{-- RIWAYAT --}}
-            <li class="nav-item">
-                <a href="{{ route('masyarakat.riwayat') }}"
-                    class="nav-link {{ request()->routeIs('masyarakat.riwayat') ? 'active' : '' }}"
-                    title="Riwayat">
+<li class="nav-item">
+    <a href="{{ route('masyarakat.riwayat') }}"
+        class="nav-link {{ request()->routeIs('masyarakat.riwayat*') ? 'active' : '' }}"
+        title="Riwayat Permohonan">
 
-                    <i class="bi bi-clock-history"></i>
-                    <span>Riwayat</span>
-                </a>
-            </li>
+        <i class="bi bi-clock-history"></i>
+        <span>Riwayat Permohonan</span>
+    </a>
+</li>
 
             {{-- PROFIL --}}
             <li class="nav-item">

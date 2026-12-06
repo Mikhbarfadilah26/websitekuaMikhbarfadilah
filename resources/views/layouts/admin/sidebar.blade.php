@@ -99,14 +99,13 @@
 
                     </a>
                 </li>
-
-                {{-- PENGAJUAN MASYARAKAT --}}
+                {{-- PERMOHONAN ADMIN --}}
                 <li class="nav-item">
-                    <a href="{{ route('admin.pengajuan.index') }}"
-                        class="nav-link {{ request()->routeIs('admin.pengajuan.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.permohonan.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.permohonan.*') ? 'active' : '' }}">
 
                         <i class="nav-icon bi bi-file-earmark-text-fill"></i>
-                        <p>Kelola Pengajuan</p>
+                        <p>Kelola Permohonan</p>
 
                     </a>
                 </li>
